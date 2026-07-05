@@ -223,9 +223,9 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 }
 
 @media (max-width: 600px) {
-  /* Videos: wide section stays 2-col, shorts strip stays 2-col */
-  .videos-wide  { grid-template-columns: repeat(2, 1fr) !important; }
-  .videos-wide .reveal[style*="grid-column"] { grid-column: span 2 !important; }
+  /* Videos: wide = 1 per row (full width), shorts stay 2-col */
+  .videos-wide  { grid-template-columns: 1fr !important; }
+  .videos-wide .reveal[style*="grid-column"] { grid-column: span 1 !important; }
   .videos-shorts { grid-template-columns: repeat(2, 1fr) !important; }
 
   /* Socials: force 2 columns, and lay each cell out on a single line
