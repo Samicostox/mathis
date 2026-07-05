@@ -151,6 +151,13 @@ function VideoCard({ v, seed }) {
 
 export default function Videos() {
   const { videos } = useConfig()
+
+  // Separate wide (YouTube, Instagram) from vertical (Shorts) so they
+  // never compete for the same grid row height.
+  const wide   = videos.filter((v) => v.format !== 'short')
+  const shorts = videos.filter((v) => v.format === 'short')
+  const gap = 'clamp(10px, 1.5vw, 20px)'
+
   return (
     <Section
       id="videos"
@@ -159,39 +166,54 @@ export default function Videos() {
       kicker="Quelques trucs marrants."
     >
       <Reveal>
-        {/*
-          Bento grid:
-          - YouTube (16:9) → col-span 2
-          - Short (9:16)   → 1 col, 2 rows
-          - Instagram (1:1) → 1 col
-          Layout (3 columns): [YT wide][Short tall] / [YT wide][Short tall] / [Insta][Insta][...]
-        */}
-        <div
-          className="videos-bento"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
-            gridAutoRows: 'min-content',
-            gridAutoFlow: 'row dense',
-            gap: 'clamp(10px, 1.5vw, 20px)',
-            alignItems: 'start',
-          }}
-        >
-          {videos.map((v, i) => {
-            // Dense flow backfills the holes that 2-row shorts would leave,
-            // so there's no big empty gap next to wide YouTube videos.
-            const spanStyle =
-              v.format === 'youtube'
-                ? { gridColumn: 'span 2' }
-                : v.format === 'short'
-                ? { gridRow: 'span 2' }
-                : {}
-            return (
-              <Reveal key={v.title} delay={i * 60} style={spanStyle}>
-                <VideoCard v={v} seed={11 + i} />
-              </Reveal>
-            )
-          })}
+        <div style={{ display: 'flex', flexDirection: 'column', gap }}>
+
+          {/* Wide content: YouTube (2 cols) + Instagram (1 col) */}
+          {wide.length > 0 && (
+            <div
+              className="videos-wide"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gridAutoFlow: 'row dense',
+                gap,
+                alignItems: 'start',
+              }}
+            >
+              {wide.map((v, i) => {
+                const idx = videos.indexOf(v)
+                const spanStyle = v.format === 'youtube' ? { gridColumn: 'span 2' } : {}
+                return (
+                  <Reveal key={v.title || i} delay={i * 60} style={spanStyle}>
+                    <VideoCard v={v} seed={11 + idx} />
+                  </Reveal>
+                )
+              })}
+            </div>
+          )}
+
+          {/* Vertical Shorts: side by side, each naturally tall at 9:16 */}
+          {shorts.length > 0 && (
+            <div
+              className="videos-shorts"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: `repeat(${Math.min(shorts.length, 4)}, 1fr)`,
+                gap,
+                alignItems: 'start',
+              }}
+            >
+              {shorts.map((v, i) => {
+                const idx = videos.indexOf(v)
+                return (
+                  <Reveal key={v.title || i} delay={i * 60}>
+                    <VideoCard v={v} seed={11 + idx} />
+                  </Reveal>
+                )
+              })}
+            </div>
+          )}
+
         </div>
       </Reveal>
     </Section>

@@ -54,7 +54,7 @@ export default function Show() {
 
         {/* Right — show poster (capped so it doesn't dominate) */}
         <Reveal delay={120}>
-          <div style={{ maxWidth: 380, marginLeft: 'auto', width: '100%' }}>
+          <div className="show-poster-wrap" style={{ maxWidth: 380, marginLeft: 'auto', width: '100%' }}>
             <Img src={show.image} label="AFFICHE — SPECTACLE" seed={77} ratio="2/3" alt={show.title} />
             {show.cta && (
               <div className="show-cta-mobile" style={{ marginTop: 24 }}>

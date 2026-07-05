@@ -187,15 +187,20 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 .video-mini:hover .play-btn { transform: scale(1.1); }
 
 /* Show section: CTA placement — desktop in text block, mobile after poster */
-.show-cta-mobile { display: none; }
+.show-cta-mobile  { display: none; }
+/* Poster: constrain size on tablet/mobile, left-align with the text */
+@media (max-width: 900px) {
+  .show-poster-wrap { max-width: 56vw !important; margin: 0 !important; }
+}
 
 /* Responsive */
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr !important; }
   .hero-photo { order: -1; max-height: 55vh; }
-  .videos-grid { grid-template-columns: 1fr !important; }
-  .videos-bento { grid-template-columns: repeat(2, 1fr) !important; }
-  .videos-bento .reveal[style*="grid-column"] { grid-column: span 2 !important; }
+  .videos-grid  { grid-template-columns: 1fr !important; }
+  .videos-wide  { grid-template-columns: repeat(2, 1fr) !important; }
+  .videos-wide .reveal[style*="grid-column"] { grid-column: span 2 !important; }
+  .videos-shorts { grid-template-columns: repeat(2, 1fr) !important; }
   .bio-grid { grid-template-columns: 1fr !important; }
   .show-grid { grid-template-columns: 1fr !important; }
   .show-cta-desktop { display: none; }
@@ -218,11 +223,10 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 }
 
 @media (max-width: 600px) {
-  /* Videos: keep 2 columns so shorts stay half-width (not huge). YouTube
-     spans both columns (full width 16:9); shorts stop spanning 2 rows. */
-  .videos-bento { grid-template-columns: repeat(2, 1fr) !important; }
-  .videos-bento .reveal[style*="grid-column"] { grid-column: span 2 !important; }
-  .videos-bento .reveal[style*="grid-row"] { grid-row: span 1 !important; }
+  /* Videos: wide section stays 2-col, shorts strip stays 2-col */
+  .videos-wide  { grid-template-columns: repeat(2, 1fr) !important; }
+  .videos-wide .reveal[style*="grid-column"] { grid-column: span 2 !important; }
+  .videos-shorts { grid-template-columns: repeat(2, 1fr) !important; }
 
   /* Socials: force 2 columns, and lay each cell out on a single line
      (icon + text side by side) to save vertical space. */
@@ -238,6 +242,11 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
   .social-cell svg { width: 26px !important; height: 26px !important; }
   .socials-grid .social-cell:nth-child(odd) { border-right: 1px solid var(--line); }
   .socials-grid .social-cell { border-bottom: 1px solid var(--line) !important; }
+  /* Lone last item in a 2-col grid: stretch across both columns */
+  .socials-grid .social-cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    border-right: none !important;
+  }
 
   /* Newsletter: stack input + button vertically */
   .newsletter-form { grid-template-columns: 1fr !important; }
