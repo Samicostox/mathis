@@ -242,10 +242,12 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
   .social-cell svg { width: 26px !important; height: 26px !important; }
   .socials-grid .social-cell:nth-child(odd) { border-right: 1px solid var(--line); }
   .socials-grid .social-cell { border-bottom: 1px solid var(--line) !important; }
-  /* Lone last item in a 2-col grid: stretch across both columns */
+  /* Lone last item in a 2-col grid: stretch across both columns and centre */
   .socials-grid .social-cell:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     border-right: none !important;
+    justify-content: center !important;
+    align-items: center !important;
   }
 
   /* Newsletter: stack input + button vertically */
