@@ -168,21 +168,22 @@ export default function Videos() {
       <Reveal>
         <div style={{ display: 'flex', flexDirection: 'column', gap }}>
 
-          {/* Wide content: YouTube (2 cols) + Instagram (1 col) */}
+          {/* Wide content: 2-col grid, each video fills one column */}
           {wide.length > 0 && (
             <div
               className="videos-wide"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gridAutoFlow: 'row dense',
+                gridTemplateColumns: 'repeat(2, 1fr)',
                 gap,
                 alignItems: 'start',
               }}
             >
               {wide.map((v, i) => {
                 const idx = videos.indexOf(v)
-                const spanStyle = v.format === 'youtube' ? { gridColumn: 'span 2' } : {}
+                // Solo YouTube with nothing else → make it full-width
+                const spanStyle = (wide.length === 1 && v.format === 'youtube')
+                  ? { gridColumn: 'span 2' } : {}
                 return (
                   <Reveal key={v.title || i} delay={i * 60} style={spanStyle}>
                     <VideoCard v={v} seed={11 + idx} />
@@ -192,13 +193,14 @@ export default function Videos() {
             </div>
           )}
 
-          {/* Vertical Shorts: side by side, each naturally tall at 9:16 */}
+          {/* Vertical Shorts: side by side, capped at 280px each so they
+              don't balloon. Max 4 per row then wraps. */}
           {shorts.length > 0 && (
             <div
               className="videos-shorts"
               style={{
                 display: 'grid',
-                gridTemplateColumns: `repeat(${Math.min(shorts.length, 4)}, 1fr)`,
+                gridTemplateColumns: `repeat(auto-fill, minmax(clamp(120px, 20vw, 280px), 1fr))`,
                 gap,
                 alignItems: 'start',
               }}
