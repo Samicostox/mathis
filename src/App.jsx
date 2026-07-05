@@ -34,7 +34,7 @@ const SECTIONS = {
 const DEFAULT_ORDER = DEFAULT_CONFIG.sectionOrder
 
 export default function App() {
-  const { sectionOrder } = useConfig()
+  const { sectionOrder, hiddenSections } = useConfig()
 
   useEffect(() => {
     const style = document.createElement('style')
@@ -47,9 +47,11 @@ export default function App() {
 
   // Build the final ordered list: use config order, then append any keys
   // not included (safety net so no section ever disappears by accident).
-  const order = Array.isArray(sectionOrder) && sectionOrder.length
+  const hidden = Array.isArray(hiddenSections) ? hiddenSections : []
+  const order = (Array.isArray(sectionOrder) && sectionOrder.length
     ? [...sectionOrder, ...DEFAULT_ORDER.filter((k) => !sectionOrder.includes(k))]
     : DEFAULT_ORDER
+  ).filter((k) => !hidden.includes(k))
 
   return (
     <div>

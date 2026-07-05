@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Icon from './Icon'
+import { useConfig } from '../config/ConfigContext'
 
 const links = [
   { href: '#dates',   label: 'Dates' },
@@ -9,7 +10,20 @@ const links = [
   { href: '#contact', label: 'Contact' },
 ]
 
+// Render the text brand, colouring a "·" separator in the accent colour.
+function renderBrand(text) {
+  const parts = text.split('·')
+  if (parts.length === 1) return text
+  return parts.map((part, i) => (
+    <span key={i}>
+      {part}
+      {i < parts.length - 1 && <span style={{ color: 'var(--accent)' }}>·</span>}
+    </span>
+  ))
+}
+
 export default function Header() {
+  const { header } = useConfig()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -39,16 +53,20 @@ export default function Header() {
     >
       {/* Top bar */}
       <div
-        className="flex items-center justify-between gap-6"
+        className="header-bar flex items-center justify-between gap-6"
         style={{ maxWidth: 'var(--container)', margin: '0 auto', padding: '18px var(--pad-x)' }}
       >
         <a
           href="#top"
           className="mono-ish"
-          style={{ fontSize: 15, fontWeight: 600, letterSpacing: '0.02em', display: 'inline-flex', alignItems: 'baseline', gap: 8 }}
+          style={{ fontSize: 15, fontWeight: 600, letterSpacing: '0.02em', display: 'inline-flex', alignItems: 'center', gap: 8 }}
           onClick={() => setOpen(false)}
         >
-          mathis<span style={{ color: 'var(--accent)' }}>·</span>chrb
+          {header?.logo ? (
+            <img src={header.logo} alt="Logo" style={{ height: 34, width: 'auto', display: 'block' }} />
+          ) : (
+            renderBrand(header?.brandText || 'mathis·chrb')
+          )}
         </a>
 
         <nav className="desktop-nav flex gap-9">

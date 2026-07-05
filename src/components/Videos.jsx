@@ -53,6 +53,7 @@ function VideoCard({ v, seed }) {
   }
 
   const ratio = FORMAT_RATIO[v.format] || '16/9'
+  const borderStyle = v.borderColor ? { border: `2px solid ${v.borderColor}` } : {}
 
   return (
     <div
@@ -62,10 +63,10 @@ function VideoCard({ v, seed }) {
       onMouseLeave={handleMouseLeave}
       onClick={handleClick}
     >
-      <div className="relative overflow-hidden" style={{ aspectRatio: ratio }}>
+      <div className="relative overflow-hidden" style={{ aspectRatio: ratio, ...borderStyle }}>
         {/* Poster (or placeholder) */}
         <div style={{ position: 'absolute', inset: 0 }}>
-          <Img src={v.poster} label={v.tag.toUpperCase()} seed={seed} ratio={ratio} alt={v.title} />
+          <Img src={v.poster} label={v.tag.toUpperCase()} seed={seed} ratio={ratio} alt={v.title} grayscale={!v.color} />
         </div>
 
         {/* Hover preview for direct video files */}
@@ -170,11 +171,15 @@ export default function Videos() {
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
+            gridAutoRows: 'min-content',
+            gridAutoFlow: 'row dense',
             gap: 'clamp(10px, 1.5vw, 20px)',
             alignItems: 'start',
           }}
         >
           {videos.map((v, i) => {
+            // Dense flow backfills the holes that 2-row shorts would leave,
+            // so there's no big empty gap next to wide YouTube videos.
             const spanStyle =
               v.format === 'youtube'
                 ? { gridColumn: 'span 2' }

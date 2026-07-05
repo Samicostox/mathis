@@ -4,9 +4,15 @@
 // Everything here is editable from /admin once the backend is live.
 
 export const DEFAULT_CONFIG = {
+  header: {
+    logo: null,               // image URL; if set, shown instead of the text brand
+    brandText: 'mathis·chrb',
+  },
+
   hero: {
     image: '/780425_8.jpg',
     imagePosition: 'center 20%',
+    imagePositionMobile: '',  // optional; falls back to imagePosition when empty
     firstName: 'Mathis',
     lastName: 'Charbonnier',
     announcements: [
@@ -51,10 +57,10 @@ export const DEFAULT_CONFIG = {
   },
 
   videos: [
-    { title: 'Entre Deux — Épisode 04',    duration: '8:42', views: '1,2M', tag: 'Podcast',   format: 'youtube',   url: null, poster: null },
-    { title: 'Best of scène — Le Rép.',    duration: '3:15', views: '840k', tag: 'Scène',     format: 'youtube',   url: null, poster: null },
-    { title: 'Les boomers au supermarché', duration: '2:08', views: '2,4M', tag: 'Extrait',   format: 'short',     url: null, poster: null },
-    { title: 'Making-of — Tournée 2026',   duration: '4:51', views: '320k', tag: 'Coulisses', format: 'instagram', url: null, poster: null },
+    { title: 'Entre Deux — Épisode 04',    duration: '8:42', views: '1,2M', tag: 'Podcast',   format: 'youtube',   url: null, poster: null, color: false, borderColor: '' },
+    { title: 'Best of scène — Le Rép.',    duration: '3:15', views: '840k', tag: 'Scène',     format: 'youtube',   url: null, poster: null, color: false, borderColor: '' },
+    { title: 'Les boomers au supermarché', duration: '2:08', views: '2,4M', tag: 'Extrait',   format: 'short',     url: null, poster: null, color: false, borderColor: '' },
+    { title: 'Making-of — Tournée 2026',   duration: '4:51', views: '320k', tag: 'Coulisses', format: 'instagram', url: null, poster: null, color: false, borderColor: '' },
   ],
 
   socials: [
@@ -101,9 +107,22 @@ export const DEFAULT_CONFIG = {
     ],
   },
 
+  footer: {
+    credits: 'Photos — Camille Vivier\nDesign & dev — Studio Pli\nTypo — Archivo, Space Grotesk',
+    tagline: 'Fait à Paris — ni Wix, ni Linktree.',
+    legalLinks: [
+      { label: 'Mentions légales', href: '#' },
+      { label: 'Confidentialité', href: '#' },
+      { label: 'Cookies', href: '#' },
+    ],
+  },
+
   // Section display order — keys match the SECTIONS map in App.jsx.
   // Any key missing here is appended at the end as a safety fallback.
   sectionOrder: ['dates', 'show', 'askCity', 'videos', 'socials', 'newsletter', 'press', 'bio', 'gallery', 'contact'],
+
+  // Section keys hidden from the site (still editable in admin).
+  hiddenSections: [],
 }
 
 // Shallow merge per top-level section so a partial saved config still

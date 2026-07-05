@@ -186,15 +186,20 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 .video-card:hover .play-btn,
 .video-mini:hover .play-btn { transform: scale(1.1); }
 
+/* Show section: CTA placement — desktop in text block, mobile after poster */
+.show-cta-mobile { display: none; }
+
 /* Responsive */
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr !important; }
   .hero-photo { order: -1; max-height: 55vh; }
   .videos-grid { grid-template-columns: 1fr !important; }
   .videos-bento { grid-template-columns: repeat(2, 1fr) !important; }
-  .videos-bento .reveal[style*="span 2"] { grid-column: span 2 !important; }
+  .videos-bento .reveal[style*="grid-column"] { grid-column: span 2 !important; }
   .bio-grid { grid-template-columns: 1fr !important; }
   .show-grid { grid-template-columns: 1fr !important; }
+  .show-cta-desktop { display: none; }
+  .show-cta-mobile { display: block; }
   .contact-grid { grid-template-columns: 1fr !important; }
   .contact-cell { border-right: none !important; border-bottom: 1px solid var(--line); }
   .socials-grid { grid-template-columns: repeat(2, 1fr) !important; }
@@ -213,17 +218,32 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 }
 
 @media (max-width: 600px) {
-  .videos-bento { grid-template-columns: 1fr !important; }
-  .videos-bento .reveal[style*="span 2"] { grid-column: span 1 !important; }
-  .videos-bento .reveal[style*="span 2 row"] { grid-row: span 1 !important; }
+  /* Videos: keep 2 columns so shorts stay half-width (not huge). YouTube
+     spans both columns (full width 16:9); shorts stop spanning 2 rows. */
+  .videos-bento { grid-template-columns: repeat(2, 1fr) !important; }
+  .videos-bento .reveal[style*="grid-column"] { grid-column: span 2 !important; }
+  .videos-bento .reveal[style*="grid-row"] { grid-row: span 1 !important; }
 
-  /* Socials: single column on small screens so cells are all the same height */
-  .socials-grid { grid-template-columns: 1fr !important; }
-  .socials-grid .social-cell { border-right: none !important; border-bottom: 1px solid var(--line) !important; }
-  .socials-grid .social-cell:last-child { border-bottom: none !important; }
+  /* Socials: force 2 columns, and lay each cell out on a single line
+     (icon + text side by side) to save vertical space. */
+  .socials-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .social-cell {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    min-height: 0 !important;
+    padding: 20px 18px !important;
+  }
+  .social-cell svg { width: 26px !important; height: 26px !important; }
+  .socials-grid .social-cell:nth-child(odd) { border-right: 1px solid var(--line); }
+  .socials-grid .social-cell { border-bottom: 1px solid var(--line) !important; }
 
   /* Newsletter: stack input + button vertically */
   .newsletter-form { grid-template-columns: 1fr !important; }
   .newsletter-form input  { padding: 20px !important; }
   .newsletter-form button { padding: 18px 24px !important; justify-content: center; border-top: 1px solid var(--line); }
+
+  /* Header: trim the vertical padding so there's less dead space up top */
+  .header-bar { padding-top: 12px !important; padding-bottom: 12px !important; }
 }

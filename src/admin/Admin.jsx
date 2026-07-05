@@ -20,7 +20,7 @@ const SECTION_LABELS = {
   contact:    'Contact',
 }
 
-function SectionOrderEditor({ value, onChange }) {
+function SectionOrderEditor({ value, onChange, hidden = [], onToggleHidden }) {
   const order = Array.isArray(value) && value.length ? value : DEFAULT_CONFIG.sectionOrder
   const [dragging, setDragging] = useState(null)
   const dragOver = useRef(null)
@@ -35,7 +35,7 @@ function SectionOrderEditor({ value, onChange }) {
 
   const shift = (i, dir) => move(i, i + dir)
 
-  const rowStyle = (isDragging) => ({
+  const rowStyle = (isDragging, isHidden) => ({
     display: 'flex',
     alignItems: 'center',
     gap: 10,
@@ -45,13 +45,15 @@ function SectionOrderEditor({ value, onChange }) {
     border: '1px solid rgba(255,255,255,0.08)',
     cursor: 'grab',
     userSelect: 'none',
-    opacity: isDragging ? 0.4 : 1,
-    transition: 'background .15s',
+    opacity: isDragging ? 0.4 : isHidden ? 0.45 : 1,
+    transition: 'background .15s, opacity .15s',
   })
 
   return (
     <div>
-      {order.map((key, i) => (
+      {order.map((key, i) => {
+        const isHidden = hidden.includes(key)
+        return (
         <div
           key={key}
           draggable
@@ -59,14 +61,20 @@ function SectionOrderEditor({ value, onChange }) {
           onDragEnter={() => { dragOver.current = i }}
           onDragEnd={() => { move(dragging, dragOver.current); setDragging(null) }}
           onDragOver={(e) => e.preventDefault()}
-          style={rowStyle(dragging === i)}
+          style={rowStyle(dragging === i, isHidden)}
         >
           <span style={{ color: 'rgba(255,255,255,0.25)', fontSize: 11, fontVariantNumeric: 'tabular-nums', minWidth: 20 }}>
             {(i + 1).toString().padStart(2, '0')}
           </span>
-          <span style={{ color: '#fff', fontSize: 13, flex: 1 }}>
+          <span style={{ color: '#fff', fontSize: 13, flex: 1, textDecoration: isHidden ? 'line-through' : 'none' }}>
             {SECTION_LABELS[key] || key}
           </span>
+          <button
+            type="button"
+            onClick={() => onToggleHidden?.(key)}
+            title={isHidden ? 'Afficher cette section' : 'Masquer cette section'}
+            style={{ background: 'none', border: 'none', color: isHidden ? 'rgba(255,255,255,0.3)' : c.accent, cursor: 'pointer', fontSize: 14, padding: '0 8px' }}
+          >{isHidden ? '🚫' : '👁'}</button>
           <button
             type="button"
             onClick={() => shift(i, -1)}
@@ -80,7 +88,8 @@ function SectionOrderEditor({ value, onChange }) {
             style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: i === order.length - 1 ? 'default' : 'pointer', fontSize: 16, padding: '0 4px', opacity: i === order.length - 1 ? 0.2 : 1 }}
           >↓</button>
         </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -159,6 +168,16 @@ function ObjectList({ label, value, onChange, fields, blank, onRowFieldChange })
               if (f.type === 'textarea') return <div key={f.key} style={{ gridColumn: '1 / -1' }}><TextArea label={f.label} value={val} onChange={(v) => update(i, f.key, v)} rows={3} /></div>
               if (f.type === 'select') return <Select key={f.key} label={f.label} value={val} options={f.options} onChange={(v) => update(i, f.key, v)} />
               if (f.type === 'bool') return <Toggle key={f.key} label={f.label} value={val} onChange={(v) => update(i, f.key, v)} />
+              if (f.type === 'color') return (
+                <div key={f.key}>
+                  <span style={labelStyle}>{f.label}</span>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <input type="color" value={val || '#B6FF3C'} onChange={(e) => update(i, f.key, e.target.value)} style={{ width: 40, height: 36, padding: 0, border: c.border, background: 'transparent', cursor: 'pointer', borderRadius: 4 }} />
+                    <input type="text" value={val || ''} placeholder="aucun" onChange={(e) => update(i, f.key, e.target.value)} style={{ flex: 1, background: '#0E0E0E', border: c.border, color: c.fg, padding: '10px 12px', fontSize: 14, fontFamily: 'Space Grotesk', borderRadius: 4 }} />
+                    {val && <button type="button" onClick={() => update(i, f.key, '')} style={{ ...ghostBtn, marginTop: 0, padding: '6px 10px' }}>✕</button>}
+                  </div>
+                </div>
+              )
               if (f.type === 'image') return <div key={f.key} style={{ gridColumn: '1 / -1' }}><ImageField label={f.label} value={val} onChange={(v) => update(i, f.key, v)} accept={f.accept} /></div>
               return <TextField key={f.key} label={f.label} value={val} onChange={(v) => update(i, f.key, v)} placeholder={f.placeholder} />
             })}
@@ -268,9 +287,17 @@ export default function Admin() {
 
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '32px 24px 120px' }}>
 
+        <Card title="En-tête (logo)">
+          <ImageField label="Logo (laisser vide pour afficher le texte)" value={draft.header?.logo} onChange={(v) => upField('header', 'logo', v)} />
+          <TextField label="Texte de marque (si pas de logo) — le · devient vert" value={draft.header?.brandText} onChange={(v) => upField('header', 'brandText', v)} />
+        </Card>
+
         <Card title="Hero">
           <ImageField label="Image de fond" value={h.image} onChange={(v) => upField('hero', 'image', v)} />
-          <TextField label="Position de l'image (ex: center 20%)" value={h.imagePosition} onChange={(v) => upField('hero', 'imagePosition', v)} />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <TextField label="Position image — desktop (ex: center 20%)" value={h.imagePosition} onChange={(v) => upField('hero', 'imagePosition', v)} />
+            <TextField label="Position image — mobile (ex: 30% 20%)" value={h.imagePositionMobile} onChange={(v) => upField('hero', 'imagePositionMobile', v)} placeholder="vide = comme desktop" />
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <TextField label="Prénom" value={h.firstName} onChange={(v) => upField('hero', 'firstName', v)} />
             <TextField label="Nom (en vert)" value={h.lastName} onChange={(v) => upField('hero', 'lastName', v)} />
@@ -331,7 +358,7 @@ export default function Admin() {
             value={draft.videos}
             onChange={(v) => up('videos', v)}
             onRowFieldChange={onVideoFieldChange}
-            blank={{ title: '', tag: '', duration: '', views: '', format: 'youtube', url: '', poster: null }}
+            blank={{ title: '', tag: '', duration: '', views: '', format: 'youtube', url: '', poster: null, color: false, borderColor: '' }}
             fields={[
               { key: 'title', label: 'Titre' },
               { key: 'tag', label: 'Tag (ex: Scène)' },
@@ -340,6 +367,8 @@ export default function Admin() {
               { key: 'format', label: 'Format', type: 'select', options: VIDEO_FORMATS },
               { key: 'poster', label: 'Vignette (image)', type: 'image' },
               { key: 'url', label: 'Lien YouTube / Instagram / TikTok' },
+              { key: 'color', label: 'Vignette en couleur', type: 'bool' },
+              { key: 'borderColor', label: 'Couleur du contour', type: 'color' },
             ]}
           />
         </Card>
@@ -383,7 +412,7 @@ export default function Admin() {
           <ObjectList
             label="Images"
             value={(gal.images || []).map((url) => ({ url }))}
-            onChange={(rows) => upField('gallery', 'images', rows.map((r) => r.url).filter(Boolean))}
+            onChange={(rows) => upField('gallery', 'images', rows.map((r) => r.url))}
             blank={{ url: null }}
             fields={[{ key: 'url', label: 'Photo', type: 'image' }]}
           />
@@ -415,13 +444,33 @@ export default function Admin() {
           />
         </Card>
 
-        <Card title="Ordre des sections">
+        <Card title="Footer">
+          <TextArea label="Crédits (une ligne par crédit)" value={draft.footer?.credits} onChange={(v) => upField('footer', 'credits', v)} rows={3} />
+          <TextField label="Petite phrase (bas de page)" value={draft.footer?.tagline} onChange={(v) => upField('footer', 'tagline', v)} />
+          <ObjectList
+            label="Liens légaux"
+            value={draft.footer?.legalLinks || []}
+            onChange={(v) => upField('footer', 'legalLinks', v)}
+            blank={{ label: '', href: '#' }}
+            fields={[
+              { key: 'label', label: 'Texte' },
+              { key: 'href', label: 'Lien' },
+            ]}
+          />
+        </Card>
+
+        <Card title="Ordre & visibilité des sections">
           <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: 12, marginBottom: 16 }}>
-            Glisse les lignes pour changer l'ordre d'affichage sur le site.
+            Glisse les lignes pour changer l'ordre. Clique sur l'œil pour masquer / afficher une section.
           </p>
           <SectionOrderEditor
             value={draft.sectionOrder}
             onChange={(v) => up('sectionOrder', v)}
+            hidden={draft.hiddenSections || []}
+            onToggleHidden={(key) => {
+              const cur = draft.hiddenSections || []
+              up('hiddenSections', cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key])
+            }}
           />
         </Card>
 

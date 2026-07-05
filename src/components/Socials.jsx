@@ -6,7 +6,7 @@ export default function Socials() {
   const { socials } = useConfig()
   return (
     <Section id="socials" eyebrow="05" title="Ailleurs" bg="var(--bg-2)">
-      <div className="socials-grid grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 0, border: '1px solid var(--line)' }}>
+      <div className="socials-grid grid" style={{ gridTemplateColumns: `repeat(${socials.length || 1}, 1fr)`, gap: 0, border: '1px solid var(--line)' }}>
         {socials.map((s, i) => (
           <a
             key={s.name}

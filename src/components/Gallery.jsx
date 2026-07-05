@@ -9,9 +9,10 @@ export default function Gallery() {
   const { gallery } = useConfig()
   const [open, setOpen] = useState(null)
 
-  // Use uploaded images if present, otherwise N placeholders.
-  const images = gallery.images?.length
-    ? gallery.images
+  // Use uploaded images if present (ignore empty slots), otherwise N placeholders.
+  const filled = (gallery.images || []).filter(Boolean)
+  const images = filled.length
+    ? filled
     : Array.from({ length: gallery.count || 8 }, () => null)
 
   // Repeating bento rhythm: some tiles span 2 cols and/or 2 rows for a

@@ -1,9 +1,21 @@
+import { useState, useEffect } from 'react'
 import Reveal from './Reveal'
 import BigButton from './BigButton'
 import { useConfig } from '../config/ConfigContext'
 
 export default function Hero() {
   const { hero, ticker } = useConfig()
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 600)
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 600)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  const objectPosition = (isMobile && hero.imagePositionMobile)
+    ? hero.imagePositionMobile
+    : (hero.imagePosition || 'center 20%')
 
   return (
     <section
@@ -21,7 +33,7 @@ export default function Hero() {
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            objectPosition: hero.imagePosition || 'center 20%',
+            objectPosition,
             display: 'block',
             filter: 'grayscale(1) contrast(1.05)',
           }}

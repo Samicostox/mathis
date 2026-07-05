@@ -11,7 +11,7 @@ export default function Show() {
     <Section id="spectacle" eyebrow="02" title={show.title}>
       <div
         className="show-grid grid items-start"
-        style={{ gridTemplateColumns: '1fr 1fr', gap: 'clamp(32px, 5vw, 80px)' }}
+        style={{ gridTemplateColumns: '1.15fr 0.85fr', gap: 'clamp(32px, 5vw, 80px)' }}
       >
         {/* Left — text block */}
         <Reveal>
@@ -43,16 +43,27 @@ export default function Show() {
               {show.description}
             </p>
             {show.cta && (
-              <BigButton href={show.ctaUrl} icon="arrow-right">
-                {show.cta}
-              </BigButton>
+              <div className="show-cta-desktop">
+                <BigButton href={show.ctaUrl} icon="arrow-right">
+                  {show.cta}
+                </BigButton>
+              </div>
             )}
           </div>
         </Reveal>
 
-        {/* Right — show poster */}
+        {/* Right — show poster (capped so it doesn't dominate) */}
         <Reveal delay={120}>
-          <Img src={show.image} label="AFFICHE — SPECTACLE" seed={77} ratio="2/3" alt={show.title} />
+          <div style={{ maxWidth: 380, marginLeft: 'auto', width: '100%' }}>
+            <Img src={show.image} label="AFFICHE — SPECTACLE" seed={77} ratio="2/3" alt={show.title} />
+            {show.cta && (
+              <div className="show-cta-mobile" style={{ marginTop: 24 }}>
+                <BigButton href={show.ctaUrl} icon="arrow-right">
+                  {show.cta}
+                </BigButton>
+              </div>
+            )}
+          </div>
         </Reveal>
       </div>
     </Section>
