@@ -17,6 +17,7 @@ import Footer from './components/Footer'
 import EmailPopup from './components/EmailPopup'
 import ColorPicker from './components/ColorPicker'
 import Loader from './components/Loader'
+import Seo from './components/Seo'
 
 const SECTIONS = {
   dates:      <Dates />,
@@ -55,6 +56,7 @@ export default function App() {
 
   return (
     <div>
+      <Seo />
       <Loader />
       <Header />
       <main>

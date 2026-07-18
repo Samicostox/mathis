@@ -287,6 +287,14 @@ export default function Admin() {
 
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '32px 24px 120px' }}>
 
+        <Card title="SEO & Partage">
+          <TextField label="Titre de la page (onglet + Google)" value={draft.seo?.title} onChange={(v) => upField('seo', 'title', v)} placeholder="Mathis Charbonnier — Humoriste" />
+          <TextArea label="Description (Google, partages)" value={draft.seo?.description} onChange={(v) => upField('seo', 'description', v)} rows={2} />
+          <TextField label="URL canonique" value={draft.seo?.canonicalUrl} onChange={(v) => upField('seo', 'canonicalUrl', v)} placeholder="https://mathischarbonnier.com" />
+          <TextField label="Handle Twitter/X (ex: @mathischrb)" value={draft.seo?.twitterHandle} onChange={(v) => upField('seo', 'twitterHandle', v)} />
+          <ImageField label="Image de partage (1200×630 recommandé)" value={draft.seo?.ogImage} onChange={(v) => upField('seo', 'ogImage', v)} />
+        </Card>
+
         <Card title="En-tête (logo)">
           <ImageField label="Logo (laisser vide pour afficher le texte)" value={draft.header?.logo} onChange={(v) => upField('header', 'logo', v)} />
           <TextField label="Texte de marque (si pas de logo) — le · devient vert" value={draft.header?.brandText} onChange={(v) => upField('header', 'brandText', v)} />

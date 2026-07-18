@@ -4,6 +4,14 @@
 // Everything here is editable from /admin once the backend is live.
 
 export const DEFAULT_CONFIG = {
+  seo: {
+    title: 'Mathis Charbonnier — Humoriste',
+    description: 'Site officiel de Mathis Charbonnier. Dates de tournée, billetterie, vidéos, contact booking.',
+    ogImage: '',          // URL to a 1200×630 share image
+    canonicalUrl: 'https://mathischarbonnier.com',
+    twitterHandle: '@mathischrb',
+  },
+
   header: {
     logo: null,               // image URL; if set, shown instead of the text brand
     brandText: 'mathis·chrb',
