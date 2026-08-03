@@ -10,7 +10,6 @@ const siteLinks = [
 export default function Footer() {
   const { footer, socials, hero } = useConfig()
   const year = new Date().getFullYear()
-  const legalLinks = footer?.legalLinks || []
   const creditsLines = (footer?.credits || '').split('\n')
 
   return (
@@ -41,9 +40,7 @@ export default function Footer() {
           <div>
             <div className="eyebrow" style={{ marginBottom: 14 }}>Légal</div>
             <div className="flex flex-col gap-2">
-              {legalLinks.map((l, i) => (
-                <a key={i} href={l.href} className="hover-line" style={{ fontSize: 14, color: 'var(--fg-dim)' }}>{l.label}</a>
-              ))}
+              <a href="/mentions-legales" className="hover-line" style={{ fontSize: 14, color: 'var(--fg-dim)' }}>Mentions légales</a>
             </div>
           </div>
           <div>

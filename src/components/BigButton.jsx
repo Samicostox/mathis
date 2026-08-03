@@ -7,7 +7,7 @@ const variants = {
   dead:    { background: 'transparent', color: 'var(--fg-mute)', borderColor: 'var(--fg-mute)', textDecoration: 'line-through' },
 }
 
-export default function BigButton({ children, onClick, href, variant = 'solid', full = false, disabled = false, icon = 'arrow-right', target }) {
+export default function BigButton({ children, onClick, href, variant = 'solid', full = false, disabled = false, icon = 'arrow-right', target, type = 'button' }) {
   const base = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -51,7 +51,7 @@ export default function BigButton({ children, onClick, href, variant = 'solid', 
   }
   return (
     <button
-      type="button"
+      type={type}
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       style={base}

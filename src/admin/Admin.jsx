@@ -290,7 +290,7 @@ export default function Admin() {
         <Card title="SEO & Partage">
           <TextField label="Titre de la page (onglet + Google)" value={draft.seo?.title} onChange={(v) => upField('seo', 'title', v)} placeholder="Mathis Charbonnier — Humoriste" />
           <TextArea label="Description (Google, partages)" value={draft.seo?.description} onChange={(v) => upField('seo', 'description', v)} rows={2} />
-          <TextField label="URL canonique" value={draft.seo?.canonicalUrl} onChange={(v) => upField('seo', 'canonicalUrl', v)} placeholder="https://mathischarbonnier.com" />
+          <TextField label="URL canonique" value={draft.seo?.canonicalUrl} onChange={(v) => upField('seo', 'canonicalUrl', v)} placeholder="https://mathischarbonnier.fr/" />
           <TextField label="Handle Twitter/X (ex: @mathischrb)" value={draft.seo?.twitterHandle} onChange={(v) => upField('seo', 'twitterHandle', v)} />
           <ImageField label="Image de partage (1200×630 recommandé)" value={draft.seo?.ogImage} onChange={(v) => upField('seo', 'ogImage', v)} />
         </Card>
@@ -302,9 +302,17 @@ export default function Admin() {
 
         <Card title="Hero">
           <ImageField label="Image de fond" value={h.image} onChange={(v) => upField('hero', 'image', v)} />
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <TextField label="Position image — desktop (ex: center 20%)" value={h.imagePosition} onChange={(v) => upField('hero', 'imagePosition', v)} />
-            <TextField label="Position image — mobile (ex: 30% 20%)" value={h.imagePositionMobile} onChange={(v) => upField('hero', 'imagePositionMobile', v)} placeholder="vide = comme desktop" />
+          <div style={{ ...labelStyle, marginBottom: 10 }}>Cadrage — ordinateur</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+            <TextField label="Horizontal X (%)" type="number" value={h.imageX} onChange={(v) => upField('hero', 'imageX', v === '' ? '' : Number(v))} />
+            <TextField label="Vertical Y (%)" type="number" value={h.imageY} onChange={(v) => upField('hero', 'imageY', v === '' ? '' : Number(v))} />
+            <TextField label="Zoom (%)" type="number" value={h.imageZoom} onChange={(v) => upField('hero', 'imageZoom', v === '' ? '' : Number(v))} />
+          </div>
+          <div style={{ ...labelStyle, marginBottom: 10 }}>Cadrage — mobile</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+            <TextField label="Horizontal X (%)" type="number" value={h.imageXMobile} onChange={(v) => upField('hero', 'imageXMobile', v === '' ? '' : Number(v))} />
+            <TextField label="Vertical Y (%)" type="number" value={h.imageYMobile} onChange={(v) => upField('hero', 'imageYMobile', v === '' ? '' : Number(v))} />
+            <TextField label="Zoom (%)" type="number" value={h.imageZoomMobile} onChange={(v) => upField('hero', 'imageZoomMobile', v === '' ? '' : Number(v))} />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <TextField label="Prénom" value={h.firstName} onChange={(v) => upField('hero', 'firstName', v)} />
@@ -358,7 +366,7 @@ export default function Admin() {
             <TextField label="Bouton — texte" value={sh.cta} onChange={(v) => upField('show', 'cta', v)} />
             <TextField label="Bouton — lien" value={sh.ctaUrl} onChange={(v) => upField('show', 'ctaUrl', v)} />
           </div>
-          <ImageField label="Affiche du spectacle" value={sh.image} onChange={(v) => upField('show', 'image', v)} />
+          <ImageField label="Affiche du spectacle — 1200 × 1800 px recommandé (ratio 2:3)" value={sh.image} onChange={(v) => upField('show', 'image', v)} />
         </Card>
 
         <Card title="Vidéos">
@@ -426,6 +434,31 @@ export default function Admin() {
           />
         </Card>
 
+        <Card title="Contact — Textes">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <TextField label="Numéro / surtitre de section" value={ct.sectionEyebrow} onChange={(v) => upField('contacts', 'sectionEyebrow', v)} />
+            <TextField label="Titre de section" value={ct.sectionTitle} onChange={(v) => upField('contacts', 'sectionTitle', v)} />
+          </div>
+          <TextField label="Surtitre professionnels" value={ct.prosEyebrow} onChange={(v) => upField('contacts', 'prosEyebrow', v)} />
+          <TextField label="Titre professionnels" value={ct.prosTitle} onChange={(v) => upField('contacts', 'prosTitle', v)} />
+          <TextArea label="Texte professionnels" value={ct.prosDescription} onChange={(v) => upField('contacts', 'prosDescription', v)} rows={3} />
+          <TextField label="Surtitre fans" value={ct.fansEyebrow} onChange={(v) => upField('contacts', 'fansEyebrow', v)} />
+          <TextField label="Titre fans" value={ct.fansTitle} onChange={(v) => upField('contacts', 'fansTitle', v)} />
+          <TextArea label="Texte fans" value={ct.fansDescription} onChange={(v) => upField('contacts', 'fansDescription', v)} rows={3} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+            <TextField label="Libellé nom" value={ct.nameLabel} onChange={(v) => upField('contacts', 'nameLabel', v)} />
+            <TextField label="Libellé email" value={ct.emailLabel} onChange={(v) => upField('contacts', 'emailLabel', v)} />
+            <TextField label="Libellé message" value={ct.messageLabel} onChange={(v) => upField('contacts', 'messageLabel', v)} />
+            <TextField label="Bouton envoyer" value={ct.submitLabel} onChange={(v) => upField('contacts', 'submitLabel', v)} />
+            <TextField label="Bouton copier" value={ct.copyLabel} onChange={(v) => upField('contacts', 'copyLabel', v)} />
+            <TextField label="État copié" value={ct.copiedLabel} onChange={(v) => upField('contacts', 'copiedLabel', v)} />
+            <TextField label="Accessibilité bouton copier" value={ct.copyAriaLabel} onChange={(v) => upField('contacts', 'copyAriaLabel', v)} />
+            <TextField label="Nom par défaut après envoi" value={ct.successNameFallback} onChange={(v) => upField('contacts', 'successNameFallback', v)} />
+          </div>
+          <TextField label="Titre après envoi ({name} = nom saisi)" value={ct.successTitle} onChange={(v) => upField('contacts', 'successTitle', v)} />
+          <TextField label="Texte après envoi" value={ct.successMessage} onChange={(v) => upField('contacts', 'successMessage', v)} />
+        </Card>
+
         <Card title="Contact — Booking">
           <ObjectList
             value={ct.booking}
@@ -455,16 +488,6 @@ export default function Admin() {
         <Card title="Footer">
           <TextArea label="Crédits (une ligne par crédit)" value={draft.footer?.credits} onChange={(v) => upField('footer', 'credits', v)} rows={3} />
           <TextField label="Petite phrase (bas de page)" value={draft.footer?.tagline} onChange={(v) => upField('footer', 'tagline', v)} />
-          <ObjectList
-            label="Liens légaux"
-            value={draft.footer?.legalLinks || []}
-            onChange={(v) => upField('footer', 'legalLinks', v)}
-            blank={{ label: '', href: '#' }}
-            fields={[
-              { key: 'label', label: 'Texte' },
-              { key: 'href', label: 'Lien' },
-            ]}
-          />
         </Card>
 
         <Card title="Ordre & visibilité des sections">

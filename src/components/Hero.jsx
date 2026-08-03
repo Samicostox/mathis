@@ -13,15 +13,19 @@ export default function Hero() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  const objectPosition = (isMobile && hero.imagePositionMobile)
-    ? hero.imagePositionMobile
-    : (hero.imagePosition || 'center 20%')
+  const clamp = (value, min, max, fallback) => {
+    const number = Number(value)
+    return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback
+  }
+  const imageX = clamp(isMobile ? hero.imageXMobile : hero.imageX, 0, 100, 50)
+  const imageY = clamp(isMobile ? hero.imageYMobile : hero.imageY, 0, 100, 20)
+  const imageZoom = clamp(isMobile ? hero.imageZoomMobile : hero.imageZoom, 100, 180, 100)
+  const objectPosition = `${imageX}% ${imageY}%`
 
   return (
     <section
       id="top"
-      className="relative flex flex-col"
-      style={{ minHeight: '100vh', minHeight: '100svh' }}
+      className="hero-section relative flex flex-col"
     >
       {/* Full-bleed background image — lighter overlay so photo breathes */}
       <div className="absolute inset-0 overflow-hidden">
@@ -36,6 +40,9 @@ export default function Hero() {
             objectPosition,
             display: 'block',
             filter: 'grayscale(1) contrast(1.05)',
+            transform: `scale(${imageZoom / 100})`,
+            transformOrigin: objectPosition,
+            transition: 'transform .35s ease, object-position .35s ease',
           }}
         />
         {/* Subtle overlay — keeps text readable without masking the photo */}
@@ -52,7 +59,7 @@ export default function Hero() {
         className="relative flex flex-col justify-end flex-1"
         style={{ paddingTop: 120, paddingBottom: 0 }}
       >
-        <div style={{ maxWidth: 'var(--container)', margin: '0 auto', width: '100%', padding: '0 var(--pad-x) clamp(48px, 7vw, 80px)' }}>
+        <div className="hero-content" style={{ maxWidth: 'var(--container)', margin: '0 auto', width: '100%' }}>
 
           {/* Announcements — up to 3 green-dot lines */}
           {hero.announcements?.length > 0 && (

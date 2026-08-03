@@ -2,19 +2,23 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/PHOTO-2026-07-18-15-07-07.jpg" />
+    <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon/favicon-96x96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Mathis Charbonnier — Humoriste</title>
     <meta name="description" content="Site officiel de Mathis Charbonnier. Dates de tournée, billetterie, vidéos, contact booking." />
-    <link rel="canonical" href="https://mathischarbonnier.com" />
+    <link rel="canonical" href="https://mathischarbonnier.fr/" />
 
     <!-- Open Graph — for WhatsApp, Facebook, iMessage, LinkedIn -->
     <meta property="og:type"        content="website" />
     <meta property="og:site_name"   content="Mathis Charbonnier" />
     <meta property="og:title"       content="Mathis Charbonnier — Humoriste" />
     <meta property="og:description" content="Site officiel de Mathis Charbonnier. Dates de tournée, billetterie, vidéos, contact booking." />
-    <meta property="og:url"         content="https://mathischarbonnier.com" />
-    <meta property="og:image"       content="https://mathischarbonnier.com/PHOTO-2026-07-18-15-07-07.jpg" />
+    <meta property="og:url"         content="https://mathischarbonnier.fr/" />
+    <meta property="og:image"       content="https://mathischarbonnier.fr/PHOTO-2026-07-18-15-07-07.jpg" />
     <meta property="og:image:alt"   content="Mathis Charbonnier — Humoriste" />
 
     <!-- Twitter / X card -->
@@ -22,7 +26,7 @@
     <meta name="twitter:site"        content="@mathischrb" />
     <meta name="twitter:title"       content="Mathis Charbonnier — Humoriste" />
     <meta name="twitter:description" content="Site officiel de Mathis Charbonnier. Dates de tournée, billetterie, vidéos, contact booking." />
-    <meta name="twitter:image"       content="https://mathischarbonnier.com/PHOTO-2026-07-18-15-07-07.jpg" />
+    <meta name="twitter:image"       content="https://mathischarbonnier.fr/PHOTO-2026-07-18-15-07-07.jpg" />
 
     <meta name="theme-color" content="#0A0A0A" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,10 +35,25 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Mathis Charbonnier",
-      "jobTitle": "Humoriste",
-      "url": "https://mathischarbonnier.com"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://mathischarbonnier.fr/#person",
+          "name": "Mathis Charbonnier",
+          "jobTitle": "Humoriste",
+          "url": "https://mathischarbonnier.fr/"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://mathischarbonnier.fr/#website",
+          "url": "https://mathischarbonnier.fr/",
+          "name": "Mathis Charbonnier",
+          "inLanguage": "fr-FR",
+          "publisher": {
+            "@id": "https://mathischarbonnier.fr/#person"
+          }
+        }
+      ]
     }
     </script>
   </head>

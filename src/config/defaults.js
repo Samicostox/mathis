@@ -7,8 +7,8 @@ export const DEFAULT_CONFIG = {
   seo: {
     title: 'Mathis Charbonnier — Humoriste',
     description: 'Site officiel de Mathis Charbonnier. Dates de tournée, billetterie, vidéos, contact booking.',
-    ogImage: 'https://mathischarbonnier.com/PHOTO-2026-07-18-15-07-07.jpg',
-    canonicalUrl: 'https://mathischarbonnier.com',
+    ogImage: 'https://mathischarbonnier.fr/PHOTO-2026-07-18-15-07-07.jpg',
+    canonicalUrl: 'https://mathischarbonnier.fr/',
     twitterHandle: '@mathischrb',
   },
 
@@ -21,6 +21,12 @@ export const DEFAULT_CONFIG = {
     image: '/780425_8.jpg',
     imagePosition: 'center 20%',
     imagePositionMobile: '',  // optional; falls back to imagePosition when empty
+    imageX: 50,
+    imageY: 20,
+    imageZoom: 100,
+    imageXMobile: 50,
+    imageYMobile: 20,
+    imageZoomMobile: 100,
     firstName: 'Mathis',
     lastName: 'Charbonnier',
     announcements: [
@@ -106,6 +112,24 @@ export const DEFAULT_CONFIG = {
   },
 
   contacts: {
+    sectionEyebrow: '10',
+    sectionTitle: 'Contact',
+    prosEyebrow: 'Pros — booking & presse',
+    prosTitle: 'Du direct.',
+    prosDescription: 'Ni formulaire ni standard. Écris à la bonne personne, réponse sous 48h.',
+    fansEyebrow: 'Fans — un mot gentil',
+    fansTitle: 'Dis-moi.',
+    fansDescription: 'Une question, un retour, une engueulade, un dessin. Je lis tout. Je réponds quand je peux.',
+    nameLabel: 'Ton nom',
+    emailLabel: 'Ton email',
+    messageLabel: 'Message',
+    submitLabel: 'Envoyer',
+    copyLabel: 'Copier',
+    copiedLabel: 'Copié',
+    copyAriaLabel: "Copier l'email",
+    successTitle: 'Bien reçu, {name}.',
+    successNameFallback: 'merci',
+    successMessage: 'Je te réponds quand je peux.',
     booking: [
       { name: 'Yoann de Birague', role: 'Booking — agent principal', email: 'yoann@debirague-associes.fr' },
       { name: 'Claire Mercier',   role: 'Booking — assistante',      email: 'claire@debirague-associes.fr' },
@@ -119,9 +143,7 @@ export const DEFAULT_CONFIG = {
     credits: 'Photos — Camille Vivier\nDesign & dev — Studio Pli\nTypo — Archivo, Space Grotesk',
     tagline: 'Fait à Paris — ni Wix, ni Linktree.',
     legalLinks: [
-      { label: 'Mentions légales', href: '#' },
-      { label: 'Confidentialité', href: '#' },
-      { label: 'Cookies', href: '#' },
+      { label: 'Mentions légales', href: '/mentions-legales' },
     ],
   },
 
@@ -147,6 +169,37 @@ export function mergeConfig(saved) {
     } else {
       out[key] = saved[key]
     }
+  }
+  // Migrate legacy CSS-style hero positions to the numeric controls.
+  const parsePosition = (position, fallbackX, fallbackY) => {
+    if (!position) return [fallbackX, fallbackY]
+    const parts = String(position).trim().split(/\s+/)
+    const toPercent = (part, axisFallback) => {
+      const keywords = { left: 0, top: 0, center: 50, right: 100, bottom: 100 }
+      if (part in keywords) return keywords[part]
+      const parsed = Number.parseFloat(part)
+      return Number.isFinite(parsed) ? parsed : axisFallback
+    }
+    return [toPercent(parts[0], fallbackX), toPercent(parts[1] ?? parts[0], fallbackY)]
+  }
+  if (saved.hero) {
+    if (saved.hero.imageX === undefined || saved.hero.imageY === undefined) {
+      const [x, y] = parsePosition(saved.hero.imagePosition, 50, 20)
+      if (saved.hero.imageX === undefined) out.hero.imageX = x
+      if (saved.hero.imageY === undefined) out.hero.imageY = y
+    }
+    if (saved.hero.imageXMobile === undefined || saved.hero.imageYMobile === undefined) {
+      const [x, y] = parsePosition(saved.hero.imagePositionMobile || saved.hero.imagePosition, out.hero.imageX, out.hero.imageY)
+      if (saved.hero.imageXMobile === undefined) out.hero.imageXMobile = x
+      if (saved.hero.imageYMobile === undefined) out.hero.imageYMobile = y
+    }
+  }
+  // Move legacy SEO URLs to the current production domain.
+  if (out.seo?.canonicalUrl === 'https://mathischarbonnier.com' || out.seo?.canonicalUrl === 'https://mathischarbonnier.com/') {
+    out.seo.canonicalUrl = 'https://mathischarbonnier.fr/'
+  }
+  if (typeof out.seo?.ogImage === 'string') {
+    out.seo.ogImage = out.seo.ogImage.replace('https://mathischarbonnier.com/', 'https://mathischarbonnier.fr/')
   }
   return out
 }

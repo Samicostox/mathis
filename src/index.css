@@ -50,6 +50,15 @@ html {
   min-height: 100%;
 }
 
+.hero-section {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.hero-content {
+  padding: 0 var(--pad-x) clamp(48px, 7vw, 80px);
+}
+
 body {
   background: #0A0A0A;
   font-family: "Inter", system-ui, sans-serif;
@@ -186,11 +195,36 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 .video-card:hover .play-btn,
 .video-mini:hover .play-btn { transform: scale(1.1); }
 
+/* Legal page */
+.legal-content {
+  display: grid;
+  gap: clamp(36px, 6vw, 64px);
+  max-width: 720px;
+}
+.legal-content section {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.legal-content h2 {
+  margin: 0 0 16px;
+  font-family: Archivo, sans-serif;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.legal-content p {
+  margin: 0 0 12px;
+  color: var(--fg-dim);
+  font-size: clamp(15px, 1.8vw, 17px);
+  line-height: 1.75;
+}
+.legal-content a { color: var(--accent); }
+
 /* Show section: CTA placement — desktop in text block, mobile after poster */
 .show-cta-mobile  { display: none; }
-/* Poster: constrain size on tablet/mobile, left-align with the text */
+/* Poster: slightly larger than the text column allows, left-aligned with the text */
 @media (max-width: 900px) {
-  .show-poster-wrap { max-width: 56vw !important; margin: 0 !important; }
+  .show-poster-wrap { max-width: min(68vw, 460px) !important; margin: 0 !important; }
 }
 
 /* Responsive */
@@ -223,6 +257,22 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 }
 
 @media (max-width: 600px) {
+  /* Contact: avoid email/button overflow on narrow screens */
+  .contact-cell { padding: 24px 18px !important; }
+  .contact-email-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    padding: 20px 0 !important;
+  }
+  .contact-copy { width: 100%; justify-content: center; }
+  .contact-email { max-width: 100%; }
+  .contact-form input,
+  .contact-form textarea { font-size: 16px !important; }
+  .contact-submit .big-btn { width: 100% !important; }
+
+  /* Spectacle poster: a touch wider on phones */
+  .show-poster-wrap { max-width: 78vw !important; }
+
   /* Videos: wide = 1 per row (full width), shorts stay 2-col */
   .videos-wide  { grid-template-columns: 1fr !important; }
   .videos-wide .reveal[style*="grid-column"] { grid-column: span 1 !important; }
@@ -255,6 +305,10 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
   .newsletter-form input  { padding: 20px !important; }
   .newsletter-form button { padding: 18px 24px !important; justify-content: center; border-top: 1px solid var(--line); }
 
+  /* Hero: lift the text a little off the ticker, phones only */
+  .hero-content { padding-bottom: clamp(70px, 11vh, 110px); }
+
   /* Header: trim the vertical padding so there's less dead space up top */
   .header-bar { padding-top: 12px !important; padding-bottom: 12px !important; }
+  .header-logo { height: 42px !important; }
 }

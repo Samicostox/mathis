@@ -63,7 +63,7 @@ export default function Header() {
           onClick={() => setOpen(false)}
         >
           {header?.logo ? (
-            <img src={header.logo} alt="Logo" style={{ height: 34, width: 'auto', display: 'block' }} />
+            <img className="header-logo" src={header.logo} alt="Logo" style={{ height: 46, width: 'auto', maxWidth: 'min(46vw, 220px)', objectFit: 'contain', display: 'block' }} />
           ) : (
             renderBrand(header?.brandText || 'mathis·chrb')
           )}
@@ -90,26 +90,26 @@ export default function Header() {
           aria-expanded={open}
           style={{
             display: 'none',
-            background: 'transparent',
-            border: '1px solid var(--line)',
+            background: 'rgba(10,10,10,0.35)',
+            border: '1px solid rgba(245,245,245,0.4)',
             color: 'var(--fg)',
-            width: 40, height: 40,
+            width: 42, height: 42,
             transition: 'border-color .2s',
           }}
         >
           {/* Animated hamburger → X */}
-          <span style={{ position: 'relative', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ position: 'relative', width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <span style={{
-              position: 'absolute', width: 18, transition: 'opacity .2s, transform .3s',
+              position: 'absolute', width: 20, transition: 'opacity .2s, transform .3s',
               opacity: open ? 0 : 1, transform: open ? 'rotate(45deg) scale(0.5)' : 'none',
             }}>
-              <Icon name="menu" size={18} />
+              <Icon name="menu" size={20} stroke={2.2} />
             </span>
             <span style={{
-              position: 'absolute', width: 18, transition: 'opacity .2s, transform .3s',
+              position: 'absolute', width: 20, transition: 'opacity .2s, transform .3s',
               opacity: open ? 1 : 0, transform: open ? 'none' : 'rotate(-45deg) scale(0.5)',
             }}>
-              <Icon name="close" size={18} />
+              <Icon name="close" size={20} stroke={2.2} />
             </span>
           </span>
         </button>

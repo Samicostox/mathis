@@ -5,6 +5,7 @@ import posthog from 'posthog-js'
 import './index.css'
 import App from './App.jsx'
 import Admin from './admin/Admin.jsx'
+import Legal from './components/Legal.jsx'
 import { ConfigProvider } from './config/ConfigContext'
 
 // Only run analytics on the public site, not in the admin or local dev
@@ -18,12 +19,13 @@ if (!window.location.pathname.startsWith('/admin') && import.meta.env.VITE_POSTH
 }
 
 const isAdmin = window.location.pathname.replace(/\/$/, '') === '/admin'
+const isLegal = window.location.pathname.replace(/\/$/, '') === '/mentions-legales'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HelmetProvider>
       <ConfigProvider>
-        {isAdmin ? <Admin /> : <App />}
+        {isAdmin ? <Admin /> : isLegal ? <Legal /> : <App />}
       </ConfigProvider>
     </HelmetProvider>
   </StrictMode>,
