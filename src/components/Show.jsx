@@ -55,7 +55,7 @@ export default function Show() {
         {/* Right — show poster */}
         <Reveal delay={120}>
           <div className="show-poster-wrap" style={{ maxWidth: 460, marginLeft: 'auto', width: '100%' }}>
-            <Img src={show.image} label="AFFICHE — SPECTACLE" seed={77} ratio="4/5" alt={show.title} />
+            <Img src={show.image} label="AFFICHE — SPECTACLE" seed={77} ratio="4/5" alt={show.title} grayscale={!show.color} />
             {show.cta && (
               <div className="show-cta-mobile" style={{ marginTop: 24 }}>
                 <BigButton href={show.ctaUrl} icon="arrow-right">

@@ -68,6 +68,7 @@ export const DEFAULT_CONFIG = {
     cta: 'Réserver',
     ctaUrl: '#dates',
     image: null,
+    color: false,
   },
 
   videos: [

@@ -15,6 +15,15 @@ export default function EmailPopup() {
     return () => clearTimeout(t)
   }, [])
 
+  useEffect(() => {
+    const open = () => {
+      setSent(false)
+      setVisible(true)
+    }
+    window.addEventListener('mc:open-newsletter', open)
+    return () => window.removeEventListener('mc:open-newsletter', open)
+  }, [])
+
   const dismiss = () => {
     setVisible(false)
     sessionStorage.setItem(SESSION_KEY, '1')

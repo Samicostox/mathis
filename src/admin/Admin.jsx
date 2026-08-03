@@ -366,7 +366,8 @@ export default function Admin() {
             <TextField label="Bouton — texte" value={sh.cta} onChange={(v) => upField('show', 'cta', v)} />
             <TextField label="Bouton — lien" value={sh.ctaUrl} onChange={(v) => upField('show', 'ctaUrl', v)} />
           </div>
-          <ImageField label="Affiche du spectacle — 1200 × 1800 px recommandé (ratio 2:3)" value={sh.image} onChange={(v) => upField('show', 'image', v)} />
+          <ImageField label="Affiche du spectacle — 1200 × 1500 px recommandé (ratio 4:5)" value={sh.image} onChange={(v) => upField('show', 'image', v)} />
+          <Toggle label="Afficher l'affiche en couleur" value={sh.color} onChange={(v) => upField('show', 'color', v)} />
         </Card>
 
         <Card title="Vidéos">

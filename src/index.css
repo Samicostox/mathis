@@ -310,5 +310,5 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 
   /* Header: trim the vertical padding so there's less dead space up top */
   .header-bar { padding-top: 12px !important; padding-bottom: 12px !important; }
-  .header-logo { height: 42px !important; }
+  .header-logo { height: 46px !important; }
 }

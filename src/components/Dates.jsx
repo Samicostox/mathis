@@ -70,9 +70,17 @@ function DateRow({ item }) {
         </div>
       </div>
 
-      {/* CTA — sold out shows only show the badge, no dead button */}
+      {/* CTA — sold-out dates invite visitors to hear about the next one */}
       <div className="flex items-center">
-        {!soldOut && (
+        {soldOut ? (
+          <BigButton
+            onClick={() => window.dispatchEvent(new Event('mc:open-newsletter'))}
+            variant="outline"
+            icon="arrow-right"
+          >
+            Prochaine date
+          </BigButton>
+        ) : (
           <BigButton href={item.url} target="_blank" variant={item.status === 'last' ? 'solid' : 'outline'} icon="arrow-up-right">
             Billetterie
           </BigButton>

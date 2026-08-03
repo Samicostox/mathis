@@ -63,7 +63,7 @@ export default function Header() {
           onClick={() => setOpen(false)}
         >
           {header?.logo ? (
-            <img className="header-logo" src={header.logo} alt="Logo" style={{ height: 46, width: 'auto', maxWidth: 'min(46vw, 220px)', objectFit: 'contain', display: 'block' }} />
+            <img className="header-logo" src={header.logo} alt="Logo" style={{ height: 50, width: 'auto', maxWidth: 'min(48vw, 240px)', objectFit: 'contain', display: 'block' }} />
           ) : (
             renderBrand(header?.brandText || 'mathis·chrb')
           )}
