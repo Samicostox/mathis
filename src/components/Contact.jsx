@@ -3,6 +3,7 @@ import { useConfig } from '../config/ConfigContext'
 import Section from './Section'
 import BigButton from './BigButton'
 import Icon from './Icon'
+import { subscribeEmail } from '../lib/subscribers'
 
 function EmailRow({ person, labels }) {
   const [copied, setCopied] = useState(false)
@@ -48,6 +49,24 @@ export default function Contact() {
   const { contacts } = useConfig()
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [company, setCompany] = useState('')
+
+  const submit = async (event) => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await subscribeEmail({ ...form, source: 'ask_me', company })
+      setSent(true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <Section id="contact" eyebrow={contacts.sectionEyebrow} title={contacts.sectionTitle}>
@@ -71,7 +90,7 @@ export default function Contact() {
           </p>
 
           {!sent ? (
-            <form onSubmit={(e) => { e.preventDefault(); setSent(true) }} className="contact-form flex flex-col">
+            <form onSubmit={submit} className="contact-form flex flex-col">
               {[{ k: 'name', label: contacts.nameLabel, type: 'text' }, { k: 'email', label: contacts.emailLabel, type: 'email' }].map((f) => (
                 <label key={f.k} className="block" style={{ borderBottom: '1px solid var(--line)', padding: '14px 0' }}>
                   <div className="mono-ish" style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--fg-dim)', marginBottom: 6 }}>{f.label}</div>
@@ -90,9 +109,22 @@ export default function Contact() {
                   style={{ background: 'transparent', border: 'none', padding: 0, width: '100%', resize: 'vertical', fontFamily: 'Space Grotesk, sans-serif', fontSize: 17, color: 'var(--fg)', outline: 'none' }}
                 />
               </label>
-              <input type="text" name="company" className="absolute" style={{ left: '-9999px', width: 1, height: 1 }} tabIndex={-1} autoComplete="off" />
+              <input
+                type="text"
+                name="company"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                className="absolute"
+                style={{ left: '-9999px', width: 1, height: 1 }}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+              {error && <div style={{ color: '#FF9090', fontSize: 13, marginTop: 14 }}>{error}</div>}
               <div className="contact-submit" style={{ marginTop: 28 }}>
-                <BigButton type="submit" icon="arrow-right">{contacts.submitLabel}</BigButton>
+                <BigButton type="submit" icon="arrow-right" disabled={busy}>
+                  {busy ? 'Envoi…' : contacts.submitLabel}
+                </BigButton>
               </div>
             </form>
           ) : (

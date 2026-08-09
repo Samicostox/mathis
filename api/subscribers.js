@@ -1,6 +1,6 @@
-import { ensureSubscribersTable, isAuthed, readBody, sql } from './_lib.js'
+import { ensureSubscribersTables, isAuthed, readBody, sql } from './_lib.js'
 
-const SOURCES = new Set(['newsletter', 'popup', 'ask_city'])
+const SOURCES = new Set(['newsletter', 'popup', 'ask_city', 'ask_me'])
 const COUNTRIES = new Set(['FR', 'CA'])
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -18,6 +18,16 @@ function csvCell(value) {
 }
 
 function toCsv(rows, source) {
+  if (source === 'ask_me') {
+    const headers = ['name', 'email', 'message', 'received_at']
+    const lines = rows.map((row) => [
+      row.name,
+      row.email,
+      row.message,
+      row.source_date,
+    ].map(csvCell).join(','))
+    return [headers.join(','), ...lines].join('\r\n')
+  }
   const headers = ['email', 'source', 'country', 'postal_code', 'city', 'region', 'subscribed_at', 'updated_at']
   const lines = rows.map((row) => [
     row.email,
@@ -34,37 +44,93 @@ function toCsv(rows, source) {
 
 async function listSubscribers({ search, source, country, limit, offset }) {
   const pattern = `%${search}%`
+  if (source === 'newsletter' || source === 'popup') {
+    return sql`
+      SELECT
+        id, email, NULL::text AS country_code, NULL::text AS postal_code,
+        NULL::text AS city, NULL::text AS region,
+        created_at, updated_at, created_at AS source_date
+      FROM newsletter_subscribers
+      WHERE ${search} = '' OR email ILIKE ${pattern}
+      ORDER BY created_at DESC
+      LIMIT ${limit}
+      OFFSET ${offset}
+    `
+  }
+  if (source === 'ask_me') {
+    return sql`
+      SELECT
+        id, name, email, message,
+        created_at, created_at AS updated_at, created_at AS source_date
+      FROM ask_me_messages
+      WHERE (
+        ${search} = ''
+        OR name ILIKE ${pattern}
+        OR email ILIKE ${pattern}
+        OR message ILIKE ${pattern}
+      )
+      ORDER BY created_at DESC
+      LIMIT ${limit}
+      OFFSET ${offset}
+    `
+  }
   return sql`
     SELECT
-      id,
-      email,
-      sources,
-      country_code,
-      postal_code,
-      city,
-      region,
-      created_at,
-      updated_at,
-      COALESCE(source_dates ->> ${source}, created_at::text) AS source_date
-    FROM email_subscribers
-    WHERE ${source} = ANY(sources)
-      AND (
-        ${search} = ''
-        OR email ILIKE ${pattern}
-        OR COALESCE(city, '') ILIKE ${pattern}
-        OR COALESCE(postal_code, '') ILIKE ${pattern}
-        OR COALESCE(region, '') ILIKE ${pattern}
-      )
+      id, email, country_code, postal_code, city, region,
+      created_at, updated_at, created_at AS source_date
+    FROM city_requests
+    WHERE (
+      ${search} = ''
+      OR email ILIKE ${pattern}
+      OR city ILIKE ${pattern}
+      OR postal_code ILIKE ${pattern}
+      OR COALESCE(region, '') ILIKE ${pattern}
+    )
       AND (${country} = '' OR country_code = ${country})
-    ORDER BY COALESCE(source_dates ->> ${source}, created_at::text) DESC
+    ORDER BY created_at DESC
     LIMIT ${limit}
     OFFSET ${offset}
   `
 }
 
+async function countSubscribers({ search, source, country }) {
+  const pattern = `%${search}%`
+  if (source === 'newsletter' || source === 'popup') {
+    return sql`
+      SELECT count(*)::int AS count
+      FROM newsletter_subscribers
+      WHERE ${search} = '' OR email ILIKE ${pattern}
+    `
+  }
+  if (source === 'ask_me') {
+    return sql`
+      SELECT count(*)::int AS count
+      FROM ask_me_messages
+      WHERE (
+        ${search} = ''
+        OR name ILIKE ${pattern}
+        OR email ILIKE ${pattern}
+        OR message ILIKE ${pattern}
+      )
+    `
+  }
+  return sql`
+    SELECT count(*)::int AS count
+    FROM city_requests
+    WHERE (
+      ${search} = ''
+      OR email ILIKE ${pattern}
+      OR city ILIKE ${pattern}
+      OR postal_code ILIKE ${pattern}
+      OR COALESCE(region, '') ILIKE ${pattern}
+    )
+      AND (${country} = '' OR country_code = ${country})
+  `
+}
+
 export default async function handler(req, res) {
   try {
-    await ensureSubscribersTable()
+    await ensureSubscribersTables()
 
     if (req.method === 'POST') {
       const body = readBody(req)
@@ -78,6 +144,8 @@ export default async function handler(req, res) {
       const postalCode = clean(body.postalCode, 12).toUpperCase()
       const city = clean(body.city, 120)
       const region = clean(body.region, 120)
+      const name = clean(body.name, 120)
+      const message = clean(body.message, 5000)
 
       if (!EMAIL_RE.test(email) || !SOURCES.has(source)) {
         return res.status(400).json({ error: 'Adresse email ou source invalide.' })
@@ -87,39 +155,33 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Choisis une ville valide.' })
         }
       }
+      if (source === 'ask_me' && (!name || !message)) {
+        return res.status(400).json({ error: 'Nom ou message manquant.' })
+      }
 
-      await sql`
-        INSERT INTO email_subscribers (
-          email,
-          sources,
-          source_dates,
-          country_code,
-          postal_code,
-          city,
-          region
-        )
-        VALUES (
-          ${email},
-          ARRAY[${source}]::text[],
-          jsonb_build_object(${source}::text, now()),
-          ${countryCode || null},
-          ${postalCode || null},
-          ${city || null},
-          ${region || null}
-        )
-        ON CONFLICT (email) DO UPDATE SET
-          sources = CASE
-            WHEN NOT ${source} = ANY(email_subscribers.sources)
-            THEN array_append(email_subscribers.sources, ${source})
-            ELSE email_subscribers.sources
-          END,
-          source_dates = email_subscribers.source_dates || jsonb_build_object(${source}::text, now()),
-          country_code = COALESCE(EXCLUDED.country_code, email_subscribers.country_code),
-          postal_code = COALESCE(EXCLUDED.postal_code, email_subscribers.postal_code),
-          city = COALESCE(EXCLUDED.city, email_subscribers.city),
-          region = COALESCE(EXCLUDED.region, email_subscribers.region),
-          updated_at = now()
-      `
+      if (source === 'newsletter' || source === 'popup') {
+        await sql`
+          INSERT INTO newsletter_subscribers (email)
+          VALUES (${email})
+          ON CONFLICT (email) DO UPDATE SET updated_at = now()
+        `
+      } else if (source === 'ask_city') {
+        await sql`
+          INSERT INTO city_requests (email, country_code, postal_code, city, region)
+          VALUES (${email}, ${countryCode}, ${postalCode}, ${city}, ${region || null})
+          ON CONFLICT (email) DO UPDATE SET
+            country_code = EXCLUDED.country_code,
+            postal_code = EXCLUDED.postal_code,
+            city = EXCLUDED.city,
+            region = EXCLUDED.region,
+            updated_at = now()
+        `
+      } else {
+        await sql`
+          INSERT INTO ask_me_messages (name, email, message)
+          VALUES (${name}, ${email}, ${message})
+        `
+      }
 
       return res.status(200).json({ ok: true })
     }
@@ -143,30 +205,17 @@ export default async function handler(req, res) {
         const rows = await listSubscribers({ search, source, country, limit: 10000, offset: 0 })
         const csv = toCsv(rows, source)
         res.setHeader('Content-Type', 'text/csv; charset=utf-8')
-        res.setHeader('Content-Disposition', `attachment; filename="${source}-subscribers.csv"`)
+        res.setHeader('Content-Disposition', `attachment; filename="${source}-data.csv"`)
         return res.status(200).send(`\uFEFF${csv}`)
       }
 
       const page = Math.max(1, Number.parseInt(one(req.query?.page, '1'), 10) || 1)
       const pageSize = Math.min(100, Math.max(10, Number.parseInt(one(req.query?.pageSize, '25'), 10) || 25))
       const offset = (page - 1) * pageSize
-      const pattern = `%${search}%`
 
       const [rows, countRows] = await Promise.all([
         listSubscribers({ search, source, country, limit: pageSize, offset }),
-        sql`
-          SELECT count(*)::int AS count
-          FROM email_subscribers
-          WHERE ${source} = ANY(sources)
-            AND (
-              ${search} = ''
-              OR email ILIKE ${pattern}
-              OR COALESCE(city, '') ILIKE ${pattern}
-              OR COALESCE(postal_code, '') ILIKE ${pattern}
-              OR COALESCE(region, '') ILIKE ${pattern}
-            )
-            AND (${country} = '' OR country_code = ${country})
-        `,
+        countSubscribers({ search, source, country }),
       ])
 
       return res.status(200).json({

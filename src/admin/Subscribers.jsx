@@ -11,9 +11,9 @@ const palette = {
 }
 
 const VIEWS = [
-  { source: 'newsletter', title: 'Emails — Newsletter', description: 'Inscriptions depuis le bloc newsletter.' },
-  { source: 'popup', title: 'Emails — Popup', description: 'Inscriptions depuis la popup après 40 secondes.' },
+  { source: 'newsletter', title: 'Emails — Newsletter', description: 'Inscriptions depuis le bloc newsletter et la popup.' },
   { source: 'ask_city', title: 'Demandes de ville', description: 'Emails et villes demandées depuis le formulaire postal.', location: true },
+  { source: 'ask_me', title: 'Messages — Ask me', description: 'Questions envoyées depuis le formulaire de contact.', message: true },
 ]
 
 function formatDate(value) {
@@ -100,7 +100,7 @@ function SubscriberTable({ view }) {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={view.location ? 'Rechercher email, ville, code postal…' : 'Rechercher un email…'}
+          placeholder={view.location ? 'Rechercher email, ville, code postal…' : view.message ? 'Rechercher nom, email ou message…' : 'Rechercher un email…'}
           style={{ ...controlStyle, flex: '1 1 260px' }}
         />
         {view.location && (
@@ -119,21 +119,22 @@ function SubscriberTable({ view }) {
       {error && <div style={{ color: '#FF9090', fontSize: 13, marginBottom: 14 }}>{error}</div>}
 
       <div style={{ overflowX: 'auto', border: palette.border }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: view.location ? 760 : 480 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: view.location || view.message ? 760 : 480 }}>
           <thead>
             <tr style={{ color: palette.dim, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: 'left' }}>
               <th style={{ padding: '11px 12px' }}>Email</th>
               {view.location && <th style={{ padding: '11px 12px' }}>Localisation</th>}
-              <th style={{ padding: '11px 12px' }}>Inscription</th>
-              <th style={{ padding: '11px 12px' }}>Sources</th>
+              {view.message && <th style={{ padding: '11px 12px' }}>Nom</th>}
+              {view.message && <th style={{ padding: '11px 12px' }}>Message</th>}
+              <th style={{ padding: '11px 12px' }}>{view.message ? 'Reçu' : 'Inscription'}</th>
             </tr>
           </thead>
           <tbody>
             {!loading && data.subscribers.length === 0 && (
-              <tr><td colSpan={view.location ? 4 : 3} style={{ padding: 20, color: palette.dim, textAlign: 'center' }}>Aucun résultat.</td></tr>
+              <tr><td colSpan={view.message ? 4 : view.location ? 3 : 2} style={{ padding: 20, color: palette.dim, textAlign: 'center' }}>Aucun résultat.</td></tr>
             )}
             {loading && (
-              <tr><td colSpan={view.location ? 4 : 3} style={{ padding: 20, color: palette.dim, textAlign: 'center' }}>Chargement…</td></tr>
+              <tr><td colSpan={view.message ? 4 : view.location ? 3 : 2} style={{ padding: 20, color: palette.dim, textAlign: 'center' }}>Chargement…</td></tr>
             )}
             {!loading && data.subscribers.map((subscriber) => (
               <tr key={subscriber.id} style={{ borderTop: palette.border, fontSize: 13 }}>
@@ -146,8 +147,13 @@ function SubscriberTable({ view }) {
                     </div>
                   </td>
                 )}
+                {view.message && <td style={{ padding: '12px', color: palette.fg }}>{subscriber.name}</td>}
+                {view.message && (
+                  <td style={{ padding: '12px', color: palette.fg, whiteSpace: 'pre-wrap', minWidth: 280 }}>
+                    {subscriber.message}
+                  </td>
+                )}
                 <td style={{ padding: '12px', color: palette.dim, whiteSpace: 'nowrap' }}>{formatDate(subscriber.source_date)}</td>
-                <td style={{ padding: '12px', color: palette.dim }}>{(subscriber.sources || []).join(', ')}</td>
               </tr>
             ))}
           </tbody>
