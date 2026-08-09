@@ -101,7 +101,7 @@ export default async function handler(req, res) {
         VALUES (
           ${email},
           ARRAY[${source}]::text[],
-          jsonb_build_object(${source}, now()),
+          jsonb_build_object(${source}::text, now()),
           ${countryCode || null},
           ${postalCode || null},
           ${city || null},
@@ -113,7 +113,7 @@ export default async function handler(req, res) {
             THEN array_append(email_subscribers.sources, ${source})
             ELSE email_subscribers.sources
           END,
-          source_dates = email_subscribers.source_dates || jsonb_build_object(${source}, now()),
+          source_dates = email_subscribers.source_dates || jsonb_build_object(${source}::text, now()),
           country_code = COALESCE(EXCLUDED.country_code, email_subscribers.country_code),
           postal_code = COALESCE(EXCLUDED.postal_code, email_subscribers.postal_code),
           city = COALESCE(EXCLUDED.city, email_subscribers.city),
