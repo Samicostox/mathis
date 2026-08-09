@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Icon from './Icon'
+import { subscribeEmail } from '../lib/subscribers'
 
 const DELAY_MS = 40_000
 const SESSION_KEY = 'mc_popup_dismissed'
@@ -8,6 +9,9 @@ export default function EmailPopup() {
   const [visible, setVisible] = useState(false)
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [company, setCompany] = useState('')
 
   useEffect(() => {
     if (sessionStorage.getItem(SESSION_KEY)) return
@@ -29,11 +33,20 @@ export default function EmailPopup() {
     sessionStorage.setItem(SESSION_KEY, '1')
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-    if (!email) return
-    setSent(true)
-    setTimeout(dismiss, 2200)
+    if (!email || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await subscribeEmail({ email, source: 'popup', company })
+      setSent(true)
+      setTimeout(dismiss, 2200)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   if (!visible) return null
@@ -102,10 +115,20 @@ export default function EmailPopup() {
             </p>
             <form onSubmit={submit}>
               <input
+                type="text"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px' }}
+              />
+              <input
                 type="email"
                 placeholder="ton@email.com"
                 value={email}
                 required
+                disabled={busy}
                 onChange={(e) => setEmail(e.target.value)}
                 style={{
                   background: 'transparent',
@@ -123,6 +146,7 @@ export default function EmailPopup() {
               <div className="flex gap-3 flex-wrap">
                 <button
                   type="submit"
+                  disabled={busy}
                   className="mono-ish inline-flex items-center gap-3 cursor-pointer big-btn"
                   style={{
                     background: 'var(--accent)',
@@ -134,9 +158,10 @@ export default function EmailPopup() {
                     textTransform: 'uppercase',
                     fontWeight: 700,
                     transition: 'all .25s ease',
+                    opacity: busy ? 0.65 : 1,
                   }}
                 >
-                  S'inscrire
+                  {busy ? 'Envoi…' : "S'inscrire"}
                   <Icon name="arrow-right" size={14} stroke={2} />
                 </button>
                 <button
@@ -156,6 +181,7 @@ export default function EmailPopup() {
                   Non merci
                 </button>
               </div>
+              {error && <div style={{ color: '#FF9090', fontSize: 13, marginTop: 14 }}>{error}</div>}
             </form>
           </>
         ) : (

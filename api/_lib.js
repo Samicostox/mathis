@@ -21,6 +21,31 @@ export async function ensureTable() {
   ensured = true
 }
 
+let subscribersEnsured = false
+export async function ensureSubscribersTable() {
+  if (subscribersEnsured) return
+  await sql`
+    CREATE TABLE IF NOT EXISTS email_subscribers (
+      id BIGSERIAL PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      sources TEXT[] NOT NULL DEFAULT '{}',
+      source_dates JSONB NOT NULL DEFAULT '{}',
+      country_code TEXT,
+      postal_code TEXT,
+      city TEXT,
+      region TEXT,
+      consent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `
+  await sql`
+    CREATE INDEX IF NOT EXISTS email_subscribers_created_at_idx
+    ON email_subscribers (created_at DESC)
+  `
+  subscribersEnsured = true
+}
+
 // Returns true if the request carries the correct admin password.
 export function isAuthed(req) {
   const expected = process.env.ADMIN_PASSWORD

@@ -57,3 +57,39 @@ export async function uploadFile(file) {
   if (!res.ok) throw new Error(data.error || 'Échec de l\'upload.')
   return data.url
 }
+
+export async function getSubscribers({ source, search = '', country = '', page = 1, pageSize = 25 }) {
+  const params = new URLSearchParams({
+    source,
+    search,
+    country,
+    page: String(page),
+    pageSize: String(pageSize),
+  })
+  const res = await fetch(`/api/subscribers?${params}`, {
+    headers: { 'x-admin-password': getStoredPassword() },
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'Impossible de charger les inscrits.')
+  return data
+}
+
+export async function downloadSubscribersCsv({ source, search = '', country = '' }) {
+  const params = new URLSearchParams({ source, search, country, format: 'csv' })
+  const res = await fetch(`/api/subscribers?${params}`, {
+    headers: { 'x-admin-password': getStoredPassword() },
+  })
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    throw new Error(data.error || 'Impossible de télécharger le CSV.')
+  }
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${source}-subscribers.csv`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}

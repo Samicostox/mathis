@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useConfigState, updateConfigCache } from '../config/ConfigContext'
 import { DEFAULT_CONFIG } from '../config/defaults'
 import { login, saveConfig, getStoredPassword, clearPassword } from './api'
+import Subscribers from './Subscribers'
 import {
   TextField, TextArea, Select, Toggle, ImageField, StringList, Card,
   labelStyle, ghostBtn, addBtn, palette as c,
@@ -286,6 +287,7 @@ export default function Admin() {
       </div>
 
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '32px 24px 120px' }}>
+        <Subscribers />
 
         <Card title="SEO & Partage">
           <TextField label="Titre de la page (onglet + Google)" value={draft.seo?.title} onChange={(v) => upField('seo', 'title', v)} placeholder="Mathis Charbonnier — Humoriste" />
