@@ -18,8 +18,9 @@ if (!window.location.pathname.startsWith('/admin') && import.meta.env.VITE_POSTH
   })
 }
 
-const isAdmin = window.location.pathname.replace(/\/$/, '') === '/admin'
-const isLegal = window.location.pathname.replace(/\/$/, '') === '/mentions-legales'
+const pathname = window.location.pathname.replace(/\/$/, '')
+const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+const isLegal = pathname === '/mentions-legales'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -223,6 +223,24 @@ function LoginGate({ onSuccess }) {
   )
 }
 
+function SubscriberDataPage({ onLogout }) {
+  return (
+    <div style={{ minHeight: '100vh', background: '#0A0A0A', color: c.fg, fontFamily: 'Inter, system-ui, sans-serif' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 10, background: 'rgba(10,10,10,0.92)', backdropFilter: 'blur(12px)', borderBottom: c.border, padding: '14px var(--pad-x, 24px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+        <div style={{ fontFamily: 'Archivo', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Mathis · Données</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <a href="/admin" style={{ ...ghostBtn, marginTop: 0, textDecoration: 'none', display: 'inline-block' }}>← Contenu</a>
+          <a href="/" style={{ ...ghostBtn, marginTop: 0, textDecoration: 'none', display: 'inline-block' }}>Voir le site</a>
+          <button type="button" onClick={onLogout} style={{ ...ghostBtn, marginTop: 0 }}>Déconnexion</button>
+        </div>
+      </div>
+      <div style={{ maxWidth: 1180, margin: '0 auto', padding: '32px 24px 120px' }}>
+        <Subscribers />
+      </div>
+    </div>
+  )
+}
+
 export default function Admin() {
   const { config, loading } = useConfigState()
   const [authed, setAuthed] = useState(!!getStoredPassword())
@@ -235,7 +253,10 @@ export default function Admin() {
     if (!loading && draft === null) setDraft(JSON.parse(JSON.stringify(config)))
   }, [loading, config, draft])
 
+  const isDataPage = window.location.pathname.replace(/\/$/, '') === '/admin/data'
+
   if (!authed) return <LoginGate onSuccess={() => setAuthed(true)} />
+  if (isDataPage) return <SubscriberDataPage onLogout={() => { clearPassword(); setAuthed(false) }} />
   if (draft === null) {
     return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#0A0A0A', color: c.dim, fontFamily: 'Space Grotesk' }}>Chargement…</div>
   }
@@ -278,6 +299,7 @@ export default function Admin() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {saveState === 'saved' && <span style={{ color: c.accent, fontSize: 13 }}>Sauvegardé ✓</span>}
           {saveState === 'error' && <span style={{ color: '#FF6B6B', fontSize: 13 }}>{saveErr}</span>}
+          <a href="/admin/data" style={{ ...ghostBtn, marginTop: 0, textDecoration: 'none', display: 'inline-block' }}>Données emails</a>
           <a href="/" style={{ ...ghostBtn, marginTop: 0, textDecoration: 'none', display: 'inline-block' }}>Voir le site</a>
           <button type="button" onClick={logout} style={{ ...ghostBtn, marginTop: 0 }}>Déconnexion</button>
           <button type="button" onClick={save} disabled={saveState === 'saving'} style={{ background: c.accent, color: '#0A0A0A', border: 'none', padding: '10px 22px', fontSize: 13, fontWeight: 700, cursor: 'pointer', borderRadius: 4, fontFamily: 'Space Grotesk', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
@@ -287,8 +309,6 @@ export default function Admin() {
       </div>
 
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '32px 24px 120px' }}>
-        <Subscribers />
-
         <Card title="SEO & Partage">
           <TextField label="Titre de la page (onglet + Google)" value={draft.seo?.title} onChange={(v) => upField('seo', 'title', v)} placeholder="Mathis Charbonnier — Humoriste" />
           <TextArea label="Description (Google, partages)" value={draft.seo?.description} onChange={(v) => upField('seo', 'description', v)} rows={2} />
