@@ -188,9 +188,10 @@ export default function AskCity() {
                       <button
                         key={`${item.city}-${item.region}`}
                         type="button"
-                        data-accent-chip
                         onClick={() => setSelected(item)}
                         style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
                           fontFamily: 'Space Grotesk, sans-serif',
                           fontSize: 13,
                           padding: '7px 12px',
@@ -200,7 +201,8 @@ export default function AskCity() {
                           cursor: 'pointer',
                         }}
                       >
-                        {item.label || [item.city, item.region].filter(Boolean).join(', ')}
+                        {item.city}
+                        {country === 'CA' && item.region ? ` · ${item.region}` : ''}
                       </button>
                     )
                   })}
