@@ -1,5 +1,5 @@
 export const MC_UPCOMING = [
-  { date: '2026-05-14', city: 'Paris',      venue: 'Le République',         status: 'complet', url: '#' },
+  { date: '2026-05-14', city: 'Paris',      venue: 'Le Républiquee',         status: 'complet', url: '#' },
   { date: '2026-05-15', city: 'Paris',      venue: 'Le République',         status: 'complet', url: '#' },
   { date: '2026-05-16', city: 'Paris',      venue: 'Le République',         status: 'last',    url: '#' },
   { date: '2026-05-22', city: 'Lyon',       venue: 'Espace Gerson',         status: 'new',     url: '#' },
