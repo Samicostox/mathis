@@ -428,6 +428,7 @@ export default function Admin() {
 
         <Card title="Newsletter">
           <TextField label="Accroche" value={nl.kicker} onChange={(v) => upField('newsletter', 'kicker', v)} />
+          <TextField label="Texte de consentement (case à cocher)" value={nl.consent} onChange={(v) => upField('newsletter', 'consent', v)} />
         </Card>
 
         <Card title="Ils en parlent (presse)">

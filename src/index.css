@@ -302,7 +302,7 @@ body.accent-on .section-accent [data-accent-fill] { border-color: var(--section-
 
   /* Newsletter: stack input + button vertically */
   .newsletter-form { grid-template-columns: 1fr !important; }
-  .newsletter-form input  { padding: 20px !important; }
+  .newsletter-form input[type="email"] { padding: 20px !important; }
   .newsletter-form button { padding: 18px 24px !important; justify-content: center; border-top: 1px solid var(--line); }
 
   /* Hero: lift the text a little off the ticker, phones only */

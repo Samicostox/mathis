@@ -1,17 +1,20 @@
 import { useState, useEffect } from 'react'
 import Icon from './Icon'
+import { useConfig } from '../config/ConfigContext'
 import { subscribeEmail } from '../lib/subscribers'
 
 const DELAY_MS = 40_000
 const SESSION_KEY = 'mc_popup_dismissed'
 
 export default function EmailPopup() {
+  const { newsletter } = useConfig()
   const [visible, setVisible] = useState(false)
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [company, setCompany] = useState('')
+  const [optIn, setOptIn] = useState(false)
 
   useEffect(() => {
     if (sessionStorage.getItem(SESSION_KEY)) return
@@ -36,6 +39,10 @@ export default function EmailPopup() {
   const submit = async (e) => {
     e.preventDefault()
     if (!email || busy) return
+    if (!optIn) {
+      setError('Coche la case ci-dessus pour confirmer ton inscription.')
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -140,9 +147,27 @@ export default function EmailPopup() {
                   fontSize: 16,
                   color: 'var(--fg)',
                   outline: 'none',
-                  marginBottom: 28,
+                  marginBottom: 14,
                 }}
               />
+              <label
+                htmlFor="popup-optin"
+                className="flex items-start gap-3 cursor-pointer"
+                style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 13, color: 'var(--fg-dim)', lineHeight: 1.5, marginBottom: 28 }}
+              >
+                <input
+                  id="popup-optin"
+                  type="checkbox"
+                  checked={optIn}
+                  onChange={(e) => {
+                    setOptIn(e.target.checked)
+                    if (e.target.checked) setError('')
+                  }}
+                  disabled={busy}
+                  style={{ accentColor: 'var(--accent)', width: 16, height: 16, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
+                />
+                <span>{newsletter.consent}</span>
+              </label>
               <div className="flex gap-3 flex-wrap">
                 <button
                   type="submit"
@@ -158,7 +183,7 @@ export default function EmailPopup() {
                     textTransform: 'uppercase',
                     fontWeight: 700,
                     transition: 'all .25s ease',
-                    opacity: busy ? 0.65 : 1,
+                    opacity: busy || !optIn ? 0.65 : 1,
                   }}
                 >
                   {busy ? 'Envoi…' : "S'inscrire"}

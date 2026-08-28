@@ -87,6 +87,7 @@ export const DEFAULT_CONFIG = {
 
   newsletter: {
     kicker: 'Je te contacte uniquement quand il y a du neuf !',
+    consent: "J'accepte de recevoir la newsletter par email. Désinscription possible à tout moment.",
   },
 
   press: [

@@ -12,10 +12,15 @@ export default function Newsletter() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [company, setCompany] = useState('')
+  const [optIn, setOptIn] = useState(false)
 
   const submit = async (e) => {
     e.preventDefault()
     if (!email || busy) return
+    if (!optIn) {
+      setError('Coche la case ci-dessus pour confirmer ton inscription.')
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -38,33 +43,52 @@ export default function Newsletter() {
     >
       <Reveal>
         {!sent ? (
-          <form
-            data-accent-fill
-            onSubmit={submit}
-            className="grid newsletter-form"
-            style={{ gridTemplateColumns: '1fr auto', border: '1px solid var(--line)', maxWidth: 720 }}
-          >
-            <input
-              type="text"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              style={{ position: 'absolute', left: '-9999px' }}
-            />
-            <input
-              type="email" placeholder="ton@email.com" required
-              value={email} onChange={(e) => setEmail(e.target.value)}
-              disabled={busy}
-              style={{ background: 'transparent', border: 'none', padding: '24px 24px', fontFamily: 'Space Grotesk, sans-serif', fontSize: 17, color: 'var(--fg)', outline: 'none' }}
-            />
-            <button type="submit" disabled={busy} className="mono-ish inline-flex items-center gap-2 cursor-pointer" style={{ background: 'var(--fg)', color: '#0A0A0A', border: 'none', padding: '0 28px', fontSize: 13, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, opacity: busy ? 0.65 : 1 }}>
-              <span>{busy ? 'Envoi…' : "S'inscrire"}</span>
-              <Icon name="arrow-right" size={16} stroke={2} />
-            </button>
+          <form onSubmit={submit} style={{ maxWidth: 720 }}>
+            <div
+              data-accent-fill
+              className="grid newsletter-form"
+              style={{ gridTemplateColumns: '1fr auto', border: '1px solid var(--line)' }}
+            >
+              <input
+                type="text"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px' }}
+              />
+              <input
+                type="email" placeholder="ton@email.com" required
+                value={email} onChange={(e) => setEmail(e.target.value)}
+                disabled={busy}
+                style={{ background: 'transparent', border: 'none', padding: '24px 24px', fontFamily: 'Space Grotesk, sans-serif', fontSize: 17, color: 'var(--fg)', outline: 'none' }}
+              />
+              <button type="submit" disabled={busy} className="mono-ish inline-flex items-center gap-2 cursor-pointer" style={{ background: 'var(--fg)', color: '#0A0A0A', border: 'none', padding: '0 28px', fontSize: 13, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, opacity: busy || !optIn ? 0.65 : 1 }}>
+                <span>{busy ? 'Envoi…' : "S'inscrire"}</span>
+                <Icon name="arrow-right" size={16} stroke={2} />
+              </button>
+            </div>
+            <label
+              htmlFor="newsletter-optin"
+              className="flex items-start gap-3 cursor-pointer"
+              style={{ marginTop: 14, color: 'var(--fg-dim)', fontSize: 13, lineHeight: 1.5 }}
+            >
+              <input
+                id="newsletter-optin"
+                type="checkbox"
+                checked={optIn}
+                onChange={(e) => {
+                  setOptIn(e.target.checked)
+                  if (e.target.checked) setError('')
+                }}
+                disabled={busy}
+                style={{ accentColor: 'var(--accent)', width: 16, height: 16, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
+              />
+              <span>{newsletter.consent}</span>
+            </label>
             {error && (
-              <div style={{ gridColumn: '1 / -1', padding: '10px 16px', color: '#8A1C1C', fontSize: 13 }}>
+              <div style={{ marginTop: 10, color: '#8A1C1C', fontSize: 13 }}>
                 {error}
               </div>
             )}
