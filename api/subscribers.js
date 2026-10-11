@@ -3,6 +3,7 @@ import { ensureSubscribersTables, isAuthed, readBody, sql } from './_lib.js'
 const SOURCES = new Set(['newsletter', 'popup', 'ask_city', 'ask_me'])
 const COUNTRIES = new Set(['FR', 'CA'])
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const POSTAL_CODE_RE = /^[A-Z0-9][A-Z0-9 -]{1,10}[A-Z0-9]$/
 
 function one(value, fallback = '') {
   return Array.isArray(value) ? value[0] : (value ?? fallback)
@@ -47,11 +48,15 @@ async function listSubscribers({ search, source, country, limit, offset }) {
   if (source === 'newsletter' || source === 'popup') {
     return sql`
       SELECT
-        id, email, NULL::text AS country_code, NULL::text AS postal_code,
+        id, email, NULL::text AS country_code, postal_code,
         NULL::text AS city, NULL::text AS region,
         created_at, updated_at, created_at AS source_date
       FROM newsletter_subscribers
-      WHERE ${search} = '' OR email ILIKE ${pattern}
+      WHERE (
+        ${search} = ''
+        OR email ILIKE ${pattern}
+        OR COALESCE(postal_code, '') ILIKE ${pattern}
+      )
       ORDER BY created_at DESC
       LIMIT ${limit}
       OFFSET ${offset}
@@ -99,7 +104,11 @@ async function countSubscribers({ search, source, country }) {
     return sql`
       SELECT count(*)::int AS count
       FROM newsletter_subscribers
-      WHERE ${search} = '' OR email ILIKE ${pattern}
+      WHERE (
+        ${search} = ''
+        OR email ILIKE ${pattern}
+        OR COALESCE(postal_code, '') ILIKE ${pattern}
+      )
     `
   }
   if (source === 'ask_me') {
@@ -150,6 +159,9 @@ export default async function handler(req, res) {
       if (!EMAIL_RE.test(email) || !SOURCES.has(source)) {
         return res.status(400).json({ error: 'Adresse email ou source invalide.' })
       }
+      if ((source === 'newsletter' || source === 'popup') && !POSTAL_CODE_RE.test(postalCode)) {
+        return res.status(400).json({ error: 'Code postal invalide.' })
+      }
       if (source === 'ask_city') {
         if (!COUNTRIES.has(countryCode) || !postalCode || !city) {
           return res.status(400).json({ error: 'Choisis une ville valide.' })
@@ -161,9 +173,11 @@ export default async function handler(req, res) {
 
       if (source === 'newsletter' || source === 'popup') {
         await sql`
-          INSERT INTO newsletter_subscribers (email)
-          VALUES (${email})
-          ON CONFLICT (email) DO UPDATE SET updated_at = now()
+          INSERT INTO newsletter_subscribers (email, postal_code)
+          VALUES (${email}, ${postalCode})
+          ON CONFLICT (email) DO UPDATE SET
+            postal_code = EXCLUDED.postal_code,
+            updated_at = now()
         `
       } else if (source === 'ask_city') {
         await sql`

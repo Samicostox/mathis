@@ -10,6 +10,7 @@ export default function EmailPopup() {
   const { newsletter } = useConfig()
   const [visible, setVisible] = useState(false)
   const [email, setEmail] = useState('')
+  const [postalCode, setPostalCode] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -38,7 +39,7 @@ export default function EmailPopup() {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!email || busy) return
+    if (!email || !postalCode || busy) return
     if (!optIn) {
       setError('Coche la case ci-dessus pour confirmer ton inscription.')
       return
@@ -46,7 +47,7 @@ export default function EmailPopup() {
     setBusy(true)
     setError('')
     try {
-      await subscribeEmail({ email, source: 'popup', company })
+      await subscribeEmail({ email, postalCode, source: 'popup', company })
       setSent(true)
       setTimeout(dismiss, 2200)
     } catch (err) {
@@ -147,7 +148,30 @@ export default function EmailPopup() {
                   fontSize: 16,
                   color: 'var(--fg)',
                   outline: 'none',
-                  marginBottom: 14,
+                  marginBottom: 10,
+                }}
+              />
+              <input
+                type="text"
+                autoComplete="postal-code"
+                placeholder="Code postal"
+                aria-label="Code postal"
+                value={postalCode}
+                required
+                maxLength={12}
+                disabled={busy}
+                onChange={(e) => setPostalCode(e.target.value)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  borderBottom: '1px solid var(--line)',
+                  padding: '14px 0',
+                  width: '100%',
+                  fontFamily: 'Space Grotesk, sans-serif',
+                  fontSize: 16,
+                  color: 'var(--fg)',
+                  outline: 'none',
+                  marginBottom: 28,
                 }}
               />
               <label

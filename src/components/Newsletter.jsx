@@ -8,6 +8,7 @@ import { subscribeEmail } from '../lib/subscribers'
 export default function Newsletter() {
   const { newsletter } = useConfig()
   const [email, setEmail] = useState('')
+  const [postalCode, setPostalCode] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -16,7 +17,7 @@ export default function Newsletter() {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!email || busy) return
+    if (!email || !postalCode || busy) return
     if (!optIn) {
       setError('Coche la case ci-dessus pour confirmer ton inscription.')
       return
@@ -24,7 +25,7 @@ export default function Newsletter() {
     setBusy(true)
     setError('')
     try {
-      await subscribeEmail({ email, source: 'newsletter', company })
+      await subscribeEmail({ email, postalCode, source: 'newsletter', company })
       setSent(true)
     } catch (err) {
       setError(err.message)
@@ -43,11 +44,11 @@ export default function Newsletter() {
     >
       <Reveal>
         {!sent ? (
-          <form onSubmit={submit} style={{ maxWidth: 720 }}>
+          <form onSubmit={submit} style={{ maxWidth: 820 }}>
             <div
               data-accent-fill
               className="grid newsletter-form"
-              style={{ gridTemplateColumns: '1fr auto', border: '1px solid var(--line)' }}
+              style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(150px, 0.45fr) auto', border: '1px solid var(--line)' }}
             >
               <input
                 type="text"
@@ -63,6 +64,19 @@ export default function Newsletter() {
                 value={email} onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
                 style={{ background: 'transparent', border: 'none', padding: '24px 24px', fontFamily: 'Space Grotesk, sans-serif', fontSize: 17, color: 'var(--fg)', outline: 'none' }}
+              />
+              <input
+                className="newsletter-postcode"
+                type="text"
+                autoComplete="postal-code"
+                placeholder="Code postal"
+                aria-label="Code postal"
+                required
+                maxLength={12}
+                value={postalCode}
+                onChange={(e) => setPostalCode(e.target.value)}
+                disabled={busy}
+                style={{ background: 'transparent', border: 'none', borderLeft: '1px solid var(--line)', padding: '24px', fontFamily: 'Space Grotesk, sans-serif', fontSize: 17, color: 'var(--fg)', outline: 'none' }}
               />
               <button type="submit" disabled={busy} className="mono-ish inline-flex items-center gap-2 cursor-pointer" style={{ background: 'var(--fg)', color: '#0A0A0A', border: 'none', padding: '0 28px', fontSize: 13, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, opacity: busy || !optIn ? 0.65 : 1 }}>
                 <span>{busy ? 'Envoi…' : "S'inscrire"}</span>

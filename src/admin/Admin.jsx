@@ -180,7 +180,7 @@ function ObjectList({ label, value, onChange, fields, blank, onRowFieldChange })
                 </div>
               )
               if (f.type === 'image') return <div key={f.key} style={{ gridColumn: '1 / -1' }}><ImageField label={f.label} value={val} onChange={(v) => update(i, f.key, v)} accept={f.accept} /></div>
-              return <TextField key={f.key} label={f.label} value={val} onChange={(v) => update(i, f.key, v)} placeholder={f.placeholder} />
+              return <TextField key={f.key} label={f.label} value={val} onChange={(v) => update(i, f.key, v)} placeholder={f.placeholder} type={f.type} />
             })}
           </div>
         </div>
@@ -369,9 +369,10 @@ export default function Admin() {
           <ObjectList
             value={draft.dates}
             onChange={(v) => up('dates', v)}
-            blank={{ date: '2026-01-01', city: '', venue: '', status: null, url: '#' }}
+            blank={{ date: '2026-01-01', time: '20:30', city: '', venue: '', status: null, url: '#' }}
             fields={[
-              { key: 'date', label: 'Date (AAAA-MM-JJ)', placeholder: '2026-05-14' },
+              { key: 'date', label: 'Date', placeholder: '2026-05-14', type: 'date' },
+              { key: 'time', label: 'Heure', type: 'time' },
               { key: 'city', label: 'Ville' },
               { key: 'venue', label: 'Salle' },
               { key: 'status', label: 'Statut', type: 'select', options: STATUS_OPTIONS },

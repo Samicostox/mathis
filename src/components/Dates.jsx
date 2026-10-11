@@ -15,6 +15,10 @@ function formatDate(iso) {
   }
 }
 
+function formatTime(value) {
+  return String(value || '20:30').replace(':', 'h')
+}
+
 function StatusBadge({ status }) {
   if (!status) return null
   const map = {
@@ -65,7 +69,7 @@ function DateRow({ item }) {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1" style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 13, color: 'var(--fg-dim)' }}>
           <span>{item.venue}</span>
           <span style={{ color: 'var(--fg-mute)' }}>·</span>
-          <span className="mono-ish" style={{ letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: 11 }}>{d.weekday} 20h30</span>
+          <span className="mono-ish" style={{ letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: 11 }}>{d.weekday} {formatTime(item.time)}</span>
           {item.status && <StatusBadge status={item.status} />}
         </div>
       </div>

@@ -11,7 +11,7 @@ const palette = {
 }
 
 const VIEWS = [
-  { source: 'newsletter', title: 'Emails — Newsletter', description: 'Inscriptions depuis le bloc newsletter et la popup.' },
+  { source: 'newsletter', title: 'Emails — Newsletter', description: 'Inscriptions depuis le bloc newsletter et la popup.', postcode: true },
   { source: 'ask_city', title: 'Demandes de ville', description: 'Emails et villes demandées depuis le formulaire postal.', location: true },
   { source: 'ask_me', title: 'Messages — Ask me', description: 'Questions envoyées depuis le formulaire de contact.', message: true },
 ]
@@ -100,7 +100,7 @@ function SubscriberTable({ view }) {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={view.location ? 'Rechercher email, ville, code postal…' : view.message ? 'Rechercher nom, email ou message…' : 'Rechercher un email…'}
+          placeholder={view.location || view.postcode ? 'Rechercher email ou code postal…' : view.message ? 'Rechercher nom, email ou message…' : 'Rechercher un email…'}
           style={{ ...controlStyle, flex: '1 1 260px' }}
         />
         {view.location && (
@@ -123,6 +123,7 @@ function SubscriberTable({ view }) {
           <thead>
             <tr style={{ color: palette.dim, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: 'left' }}>
               <th style={{ padding: '11px 12px' }}>Email</th>
+              {view.postcode && <th style={{ padding: '11px 12px' }}>Code postal</th>}
               {view.location && <th style={{ padding: '11px 12px' }}>Localisation</th>}
               {view.message && <th style={{ padding: '11px 12px' }}>Nom</th>}
               {view.message && <th style={{ padding: '11px 12px' }}>Message</th>}
@@ -131,14 +132,15 @@ function SubscriberTable({ view }) {
           </thead>
           <tbody>
             {!loading && data.subscribers.length === 0 && (
-              <tr><td colSpan={view.message ? 4 : view.location ? 3 : 2} style={{ padding: 20, color: palette.dim, textAlign: 'center' }}>Aucun résultat.</td></tr>
+              <tr><td colSpan={view.message ? 4 : view.location || view.postcode ? 3 : 2} style={{ padding: 20, color: palette.dim, textAlign: 'center' }}>Aucun résultat.</td></tr>
             )}
             {loading && (
-              <tr><td colSpan={view.message ? 4 : view.location ? 3 : 2} style={{ padding: 20, color: palette.dim, textAlign: 'center' }}>Chargement…</td></tr>
+              <tr><td colSpan={view.message ? 4 : view.location || view.postcode ? 3 : 2} style={{ padding: 20, color: palette.dim, textAlign: 'center' }}>Chargement…</td></tr>
             )}
             {!loading && data.subscribers.map((subscriber) => (
               <tr key={subscriber.id} style={{ borderTop: palette.border, fontSize: 13 }}>
                 <td style={{ padding: '12px', color: palette.fg }}>{subscriber.email}</td>
+                {view.postcode && <td style={{ padding: '12px', color: palette.fg }}>{subscriber.postal_code || '—'}</td>}
                 {view.location && (
                   <td style={{ padding: '12px', color: palette.fg }}>
                     <div>{[subscriber.city, subscriber.region].filter(Boolean).join(', ') || '—'}</div>

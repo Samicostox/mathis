@@ -46,10 +46,15 @@ export async function ensureSubscribersTables() {
     CREATE TABLE IF NOT EXISTS newsletter_subscribers (
       id BIGSERIAL PRIMARY KEY,
       email TEXT NOT NULL UNIQUE,
+      postal_code TEXT,
       consent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
+  `
+  await sql`
+    ALTER TABLE newsletter_subscribers
+    ADD COLUMN IF NOT EXISTS postal_code TEXT
   `
   await sql`
     CREATE TABLE IF NOT EXISTS popup_subscribers (
