@@ -14,7 +14,6 @@ export default function EmailPopup() {
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [company, setCompany] = useState('')
   const [optIn, setOptIn] = useState(false)
 
   useEffect(() => {
@@ -47,7 +46,7 @@ export default function EmailPopup() {
     setBusy(true)
     setError('')
     try {
-      await subscribeEmail({ email, postalCode, source: 'popup', company })
+      await subscribeEmail({ email, postalCode, source: 'popup' })
       setSent(true)
       setTimeout(dismiss, 2200)
     } catch (err) {
@@ -122,15 +121,6 @@ export default function EmailPopup() {
               Quelques mails par an. Nouvelles dates, vidéos, coulisses. Rien de plus.
             </p>
             <form onSubmit={submit}>
-              <input
-                type="text"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                style={{ position: 'absolute', left: '-9999px' }}
-              />
               <input
                 type="email"
                 placeholder="ton@email.com"

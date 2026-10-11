@@ -12,7 +12,6 @@ export default function Newsletter() {
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [company, setCompany] = useState('')
   const [optIn, setOptIn] = useState(false)
 
   const submit = async (e) => {
@@ -25,7 +24,7 @@ export default function Newsletter() {
     setBusy(true)
     setError('')
     try {
-      await subscribeEmail({ email, postalCode, source: 'newsletter', company })
+      await subscribeEmail({ email, postalCode, source: 'newsletter' })
       setSent(true)
     } catch (err) {
       setError(err.message)
@@ -50,15 +49,6 @@ export default function Newsletter() {
               className="grid newsletter-form"
               style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(150px, 0.45fr) auto', border: '1px solid var(--line)' }}
             >
-              <input
-                type="text"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                style={{ position: 'absolute', left: '-9999px' }}
-              />
               <input
                 type="email" placeholder="ton@email.com" required
                 value={email} onChange={(e) => setEmail(e.target.value)}
