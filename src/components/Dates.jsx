@@ -43,6 +43,8 @@ function DateRow({ item }) {
   return (
     <div
       className="date-row grid items-center"
+      data-billetterie-ville={item.city}
+      data-billetterie-date={String(item.date || '').slice(0, 10)}
       style={{
         gridTemplateColumns: '110px 1fr auto',
         gap: 'clamp(12px, 2vw, 28px)',

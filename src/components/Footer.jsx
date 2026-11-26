@@ -1,4 +1,5 @@
 import { useConfig } from '../config/ConfigContext'
+import { openCookieSettings } from '../lib/consent'
 
 const siteLinks = [
   { href: '#dates',   label: 'Dates' },
@@ -41,6 +42,8 @@ export default function Footer() {
             <div className="eyebrow" style={{ marginBottom: 14 }}>Légal</div>
             <div className="flex flex-col gap-2">
               <a href="/mentions-legales" className="hover-line" style={{ fontSize: 14, color: 'var(--fg-dim)' }}>Mentions légales</a>
+              <a href="/cookies" className="hover-line" style={{ fontSize: 14, color: 'var(--fg-dim)' }}>Cookies</a>
+              <button type="button" onClick={openCookieSettings} className="hover-line cookie-manage-link" style={{ fontSize: 14, color: 'var(--fg-dim)' }}>Gérer les cookies</button>
             </div>
           </div>
           <div>
