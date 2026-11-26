@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/admin/:path*", "destination": "/index.html" },
-    { "source": "/mentions-legales", "destination": "/index.html" }
+    { "source": "/mentions-legales", "destination": "/index.html" },
+    { "source": "/cookies", "destination": "/index.html" }
   ]
 }
