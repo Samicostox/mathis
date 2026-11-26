@@ -67,6 +67,9 @@ function loadPixel() {
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
   /* eslint-enable */
+  // Désactive les événements automatiques de Meta (ex. SubscribedButtonClick) :
+  // seuls PageView et ClicBilletterie sont envoyés.
+  window.fbq('set', 'autoConfig', false, META_PIXEL_ID)
   window.fbq('init', META_PIXEL_ID)
 }
 
